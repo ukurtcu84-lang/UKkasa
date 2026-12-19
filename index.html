@@ -3470,7 +3470,8 @@
                 const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (!text) throw new Error('Boş yanıt');
 
-                const parsed = JSON.parse(text);
+                const cleanedText = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                const parsed = JSON.parse(cleanedText);
                 applyExtractedReceiptData(parsed);
             } catch (err) {
                 if (sessionId !== state.txModalSessionId) return;
