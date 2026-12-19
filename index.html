@@ -1103,11 +1103,11 @@
             align-items: center;
             padding: 16px;
         }
-
-        #quickJobModal { z-index: 70; }
+        #quickJobModal { z-index: 82; }
         #backupModal { z-index: 72; }
         #restoreModal { z-index: 72; }
-        #receiptViewerModal { z-index: 80; background: rgba(2, 6, 23, 0.94); padding: 0; align-items: stretch; }
+        #batchModal { z-index: 75; }
+        #receiptViewerModal { z-index: 85; background: rgba(2, 6, 23, 0.94); padding: 0; align-items: stretch; }
         #cropModal { z-index: 90; background: #020617; padding: 0; align-items: stretch; }
         #confirmModal { z-index: 100; }
 
@@ -1355,6 +1355,207 @@
             gap: 7px;
         }
 
+        /* Hızlı Aksiyon Şeridi & Toplu Galeri Fiş İçe Aktarım */
+        .quick-action-strip {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 8px;
+        }
+
+        .batch-top-controls {
+            background: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .batch-progress-box {
+            display: none;
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+        }
+
+        .batch-progress-box.visible {
+            display: block;
+        }
+
+        .batch-progress-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 5px;
+        }
+
+        .batch-progress-track {
+            height: 7px;
+            background: var(--slate-200);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .batch-progress-fill {
+            height: 100%;
+            background: var(--green);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .batch-card {
+            background: #fff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius);
+            padding: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 10px;
+        }
+
+        .batch-card.excluded {
+            opacity: 0.58;
+            background: var(--slate-50);
+        }
+
+        .batch-card.invalid {
+            border: 2px solid var(--red);
+            background: #fef2f2;
+        }
+
+        .batch-card-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 9px;
+        }
+
+        .batch-check {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            accent-color: var(--navy);
+            flex-shrink: 0;
+        }
+
+        .batch-thumb {
+            width: 52px;
+            height: 66px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            background: var(--slate-100);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .batch-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .batch-filename {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--slate-800);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .batch-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+        }
+
+        .batch-status-badge.reading { background: var(--blue-soft); color: #1e40af; }
+        .batch-status-badge.done { background: var(--green-soft); color: var(--green-dark); }
+        .batch-status-badge.warn { background: var(--amber-soft); color: #92400e; }
+        .batch-status-badge.error { background: var(--red-soft); color: var(--red-dark); }
+
+        .batch-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .batch-mini-btn {
+            background: var(--slate-100);
+            border: 1px solid var(--slate-200);
+            color: var(--slate-700);
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .batch-mini-btn.danger {
+            background: var(--red-soft);
+            border-color: #fecaca;
+            color: var(--red-dark);
+        }
+
+        .batch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .batch-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .batch-field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-600);
+            margin-bottom: 2px;
+        }
+
+        .batch-input, .batch-select {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-300);
+            background: #fff;
+            color: var(--slate-900);
+            font-size: 16px;
+            outline: none;
+        }
+
+        .batch-input.auto-ok, .batch-select.auto-ok {
+            border-color: var(--green);
+            background: #f0fdf4;
+        }
+
+        .batch-footer-summary {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--navy-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
         /* Toast Bildirimi */
         .toast {
             position: fixed;
@@ -1492,6 +1693,17 @@
                     </div>
                 </div>
 
+                <div class="quick-action-strip">
+                    <button type="button" id="btnBatchGalleryJobs" class="btn btn-amber btn-sm" style="padding:11px 10px;font-size:12.5px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        Galeriden Toplu Fiş
+                    </button>
+                    <button type="button" id="btnQuickNewTxJobs" class="btn btn-primary btn-sm" style="padding:11px 10px;font-size:12.5px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Tekli Kayıt Ekle
+                    </button>
+                </div>
+
                 <div class="section-head">
                     <h2 class="section-title">İş Başlıkları <span id="jobsCountPill" class="count-pill">0</span></h2>
                     <button type="button" id="btnAddJob" class="btn btn-primary btn-sm">+ Yeni İş Adı</button>
@@ -1535,6 +1747,10 @@
                         <span id="filterCountText">0 kayıt</span>
                         <span id="filterTotalsText">Net: 0,00 ₺</span>
                     </div>
+                    <button type="button" id="btnBatchGalleryTx" class="btn btn-amber btn-sm btn-block">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                        Galeriden Çoklu Fiş Seç &amp; Gider Oluştur
+                    </button>
                 </div>
 
                 <div id="transactionsList" style="display:flex;flex-direction:column;gap:9px;"></div>
@@ -1609,7 +1825,8 @@
 
     <!-- Gizli Dosya Seçiciler -->
     <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" class="hidden">
-    <input type="file" id="receiptGalleryInput" accept="image/*" class="hidden">
+    <input type="file" id="receiptGalleryInput" accept="image/*" multiple class="hidden">
+    <input type="file" id="batchGalleryInput" accept="image/*" multiple class="hidden">
     <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
 
     <!-- MODAL: İŞ BAŞLIĞI EKLE / DÜZENLE -->
@@ -1695,16 +1912,16 @@
                     <div class="receipt-box">
                         <div class="receipt-box-title">
                             <span>Fiş / Fatura Tara &amp; Ekle</span>
-                            <span style="font-size:11px;font-weight:600;color:#475569;">Kırpma + Otomatik Doldurma</span>
+                            <span style="font-size:11px;font-weight:600;color:#475569;">Tekli veya çoklu galeri</span>
                         </div>
                         <div class="receipt-btn-row">
-                            <button type="button" id="btnPickCamera" class="btn btn-primary btn-sm">
+                            <button type="button" id="btnPickGallery" class="btn btn-primary btn-sm">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                                Galeriden Seç (Çoklu)
+                            </button>
+                            <button type="button" id="btnPickCamera" class="btn btn-outline btn-sm">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                 Kamera ile Çek
-                            </button>
-                            <button type="button" id="btnPickGallery" class="btn btn-outline btn-sm">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-                                Galeriden Seç
                             </button>
                         </div>
 
@@ -1814,6 +2031,54 @@
                     <button type="button" id="btnDeleteTxInModal" class="btn btn-danger-soft hidden">Bu Kaydı Sil</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TOPLU GALERİDEN FİŞ EKLE -->
+    <div id="batchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3 id="batchModalTitle" class="modal-title">Galeriden Toplu Fiş Ekle</h3>
+                <button type="button" id="btnCloseBatchModal" class="modal-close" aria-label="Kapat">×</button>
+            </div>
+            <div class="modal-body" id="batchModalBody">
+                <div class="batch-top-controls">
+                    <div>
+                        <label for="batchDefaultJobSelect" class="field-label" style="margin-bottom:4px;">Varsayılan İş Başlığı *</label>
+                        <div class="job-select-wrap">
+                            <select id="batchDefaultJobSelect" class="select"></select>
+                            <button type="button" id="btnBatchQuickAddJob" class="btn btn-amber btn-sm" style="white-space:nowrap;">+ Yeni İş</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:7px;">
+                        <button type="button" id="btnBatchAddMore" class="btn btn-primary btn-sm" style="flex:1;">+ Galeriden Fiş Ekle</button>
+                        <button type="button" id="btnBatchToggleAll" class="btn btn-outline btn-sm">Tümünü Kaldır</button>
+                    </div>
+                </div>
+
+                <div id="batchProgressBox" class="batch-progress-box">
+                    <div class="batch-progress-head">
+                        <span id="batchProgressText">Hazırlanıyor...</span>
+                        <span id="batchProgressCount">0 / 0</span>
+                    </div>
+                    <div class="batch-progress-track">
+                        <div id="batchProgressFill" class="batch-progress-fill" style="width:0%;"></div>
+                    </div>
+                    <p id="batchProgressNote" class="tiny-note" style="margin-top:4px;"></p>
+                </div>
+
+                <div id="batchItemsList"></div>
+            </div>
+            <div class="modal-footer">
+                <div id="batchFooterSummary" class="batch-footer-summary">
+                    <span>0 fiş seçili</span>
+                    <span>Toplam: 0,00 ₺</span>
+                </div>
+                <div class="modal-footer-row">
+                    <button type="button" id="btnBatchCancel" class="btn btn-outline">Vazgeç</button>
+                    <button type="button" id="btnBatchSave" class="btn btn-green">Kaydet (0)</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -2099,7 +2364,15 @@
             viewerTxId: null,
             confirmCallback: null,
             backupScope: 'month',
-            pendingRestoreData: null
+            pendingRestoreData: null,
+            // Hızlı iş / kırpma hedefi & toplu galeri fiş durumu
+            quickJobTarget: 'tx',
+            cropTarget: 'tx',
+            cropBatchItemId: null,
+            batchItems: [],
+            batchIsProcessing: false,
+            batchCancelled: false,
+            batchDefaultJobId: ''
         };
 
         let receiptDbPromise = null;
@@ -3510,26 +3783,596 @@
             reader.onload = async (e) => {
                 const rawUrl = e.target.result;
                 if (typeof rawUrl !== 'string') return;
+                state.cropTarget = 'tx';
+                state.cropBatchItemId = null;
                 await openCropModal(rawUrl);
             };
             reader.onerror = () => showToast('Fotoğraf okunamadı.', 'error');
             reader.readAsDataURL(file);
         }
 
+        function readFileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (typeof e.target?.result === 'string') resolve(e.target.result);
+                    else reject(new Error('Dosya okunamadı.'));
+                };
+                reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function readFileToCompressedDataUrl(file, maxDim = 1280, quality = 0.78) {
+            const rawUrl = await readFileToDataUrl(file);
+            const img = await loadImageFromDataUrl(rawUrl);
+            const canvas = imageToCanvas(img, maxDim);
+            return canvas.toDataURL('image/jpeg', quality);
+        }
+        async function extractReceiptFieldsWithAI(dataUrl) {
+            const apiKey = (state.settings.apiKey || '').trim();
+            if (!apiKey) {
+                return { status: 'no_key', error: 'Otomatik okuma için Ayarlar bölümünden ücretsiz Gemini API anahtarınızı kaydedin.' };
+            }
+            if (!navigator.onLine) {
+                return { status: 'offline', error: 'İnternet bağlantısı yok — alanları elle doldurabilirsiniz.' };
+            }
+
+            const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+            if (!match) {
+                return { status: 'error', error: 'Geçersiz görsel formatı.' };
+            }
+            const [, mimeType, base64Data] = match;
+
+            const prompt = [
+                'Sen bir Türk şantiye muhasebe asistanısın. Ekteki fiş, fatura, e-arşiv veya dekont görselini oku.',
+                'Yalnızca aşağıdaki alanlara sahip geçerli bir JSON nesnesi döndür (okunamayan alanları null bırak):',
+                '{',
+                '  "type": "expense" veya "income",',
+                '  "amount": genel toplam tutar (ondalıklı sayı, nokta ayraçlı, örn 1250.50),',
+                '  "date": "YYYY-MM-DD" formatında tarih,',
+                '  "vendor": "satıcı firma veya usta adı",',
+                '  "receiptNo": "fiş veya fatura numarası",',
+                '  "paymentMethod": "Nakit" | "Kredi Kartı" | "Şirket Kartı" | "Havale / EFT",',
+                `  "category": şu kategorilerden en uygun olanı: ${EXPENSE_CATEGORIES.join(', ')} veya gelir ise ${INCOME_CATEGORIES.join(', ')},`,
+                '  "description": "kısa ve net harcama açıklaması (ör: Yemek Bedeli, İSG malzemesi baret/yelek, Çimento alımı)"',
+                '}',
+                'Not: Baret, yelek, iş ayakkabısı, eldiven, emniyet kemeri, gözlük, maske, İSG eğitimi/rapor alımları için category mutlaka "İSG Gideri" olsun.'
+            ].join('\n');
+
+            try {
+                const { text } = await callGeminiWithFallback(apiKey, [
+                    { text: prompt },
+                    { inlineData: { mimeType, data: base64Data } }
+                ], true);
+
+                const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                const parsed = JSON.parse(cleaned);
+                const resolvedType = parsed.type === 'income' ? 'income' : 'expense';
+                const catList = resolvedType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+                const matchedCat = typeof parsed.category === 'string'
+                    ? (catList.find(c => c.toLocaleLowerCase('tr-TR') === parsed.category.trim().toLocaleLowerCase('tr-TR')) || '')
+                    : '';
+                const validPayList = ['Nakit', 'Kredi Kartı', 'Şirket Kartı', 'Havale / EFT'];
+                const matchedPay = typeof parsed.paymentMethod === 'string'
+                    ? (validPayList.find(p => p.toLocaleLowerCase('tr-TR') === parsed.paymentMethod.trim().toLocaleLowerCase('tr-TR')) || '')
+                    : '';
+
+                const data = {
+                    type: resolvedType,
+                    amount: parseTurkishAmount(parsed.amount),
+                    date: (typeof parsed.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date.trim())) ? parsed.date.trim() : '',
+                    category: matchedCat,
+                    description: (typeof parsed.description === 'string') ? parsed.description.trim().slice(0, 140) : '',
+                    vendor: (typeof parsed.vendor === 'string') ? parsed.vendor.trim().slice(0, 80) : '',
+                    receiptNo: (typeof parsed.receiptNo === 'string') ? parsed.receiptNo.trim().slice(0, 50) : '',
+                    paymentMethod: matchedPay
+                };
+
+                let filledCount = 0;
+                if (data.amount !== null) filledCount++;
+                if (data.date) filledCount++;
+                if (data.category) filledCount++;
+                if (data.description) filledCount++;
+                if (data.vendor) filledCount++;
+                if (data.receiptNo) filledCount++;
+                if (data.paymentMethod) filledCount++;
+
+                return { status: filledCount > 0 ? 'ok' : 'empty', data, filledCount };
+            } catch (err) {
+                return { status: 'error', error: err?.message || 'Okuma hatası' };
+            }
+        }
+
+        async function analyzeReceiptWithAI(dataUrl) {
+            setOcrStatus('Fiş / fatura okunuyor, lütfen bekleyin...', 'loading');
+            const res = await extractReceiptFieldsWithAI(dataUrl);
+            if (res.status === 'no_key') {
+                setOcrStatus(`Fiş eklendi. ${res.error}`, 'warn', true);
+                return;
+            }
+            if (res.status === 'offline') {
+                setOcrStatus('İnternet bağlantısı yok — fiş kaydedildi, alanları elle girebilirsiniz.', 'warn');
+                return;
+            }
+            if (res.status === 'error') {
+                setOcrStatus(`Fiş okunamadı (${res.error}). Bilgileri elle girebilirsiniz.`, 'error');
+                return;
+            }
+            if (res.status === 'empty') {
+                setOcrStatus('Fiş okundu ancak net alan çıkarılamadı. Lütfen elle doldurun.', 'warn');
+                return;
+            }
+
+            const d = res.data;
+            setTxType(d.type);
+            if (d.amount !== null) {
+                document.getElementById('txAmountInput').value = String(d.amount);
+                setAutoBadge('amount', true);
+            }
+            if (d.date) {
+                document.getElementById('txDateInput').value = d.date;
+                setAutoBadge('date', true);
+            }
+            if (d.category) {
+                document.getElementById('txCategorySelect').value = d.category;
+                setAutoBadge('category', true);
+            }
+            if (d.description) {
+                document.getElementById('txDescriptionInput').value = d.description;
+                setAutoBadge('description', true);
+            }
+            if (d.vendor) {
+                document.getElementById('txVendorInput').value = d.vendor;
+                setAutoBadge('vendor', true);
+            }
+            if (d.receiptNo) {
+                document.getElementById('txReceiptNoInput').value = d.receiptNo;
+                setAutoBadge('receiptNo', true);
+            }
+            if (d.paymentMethod) {
+                document.getElementById('txPaymentSelect').value = d.paymentMethod;
+                setAutoBadge('paymentMethod', true);
+            }
+            setOcrStatus(`${res.filledCount} alan otomatik dolduruldu. Yanlış okunan alanları elle düzeltip kaydedebilirsiniz.`, 'success');
+        }
+
         /* =====================================================================
-         * GEMINI AI FİŞ / FATURA OTOMATİK OKUMA
+         * TOPLU GALERİDEN FİŞ İÇE AKTARIM
          * ===================================================================== */
-        function parseTurkishAmount(val) {
-            if (typeof val === 'number' && Number.isFinite(val)) return round2(val);
-            if (typeof val !== 'string') return null;
-            let s = val.replace(/[^\d.,-]/g, '').trim();
-            if (!s) return null;
-            if (s.includes(',') && s.includes('.')) {
-                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-                    s = s.replace(/\./g, '').replace(',', '.');
-                } else {
-                    s = s.replace(/,/g, '');
+        function populateBatchJobSelect() {
+            const sel = document.getElementById('batchDefaultJobSelect');
+            if (!sel) return;
+            if (state.jobs.length === 0) {
+                sel.innerHTML = `<option value="">Önce yeni iş başlığı ekleyin</option>`;
+                sel.value = '';
+                state.batchDefaultJobId = '';
+                return;
+            }
+            sel.innerHTML = state.jobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.name)}</option>`).join('');
+            if (state.batchDefaultJobId && state.jobs.some(j => j.id === state.batchDefaultJobId)) {
+                sel.value = state.batchDefaultJobId;
+            } else {
+                state.batchDefaultJobId = state.jobs[0].id;
+                sel.value = state.batchDefaultJobId;
+            }
+        }
+
+        function getBatchStatusBadgeHtml(item) {
+            if (item.status === 'reading') return `<span class="batch-status-badge reading"><span class="spinner" style="width:11px;height:11px;border-width:2px;"></span>Okunuyor...</span>`;
+            if (item.status === 'done') return `<span class="batch-status-badge done">${escapeHtml(item.statusMsg || 'Okundu')}</span>`;
+            if (item.status === 'warn') return `<span class="batch-status-badge warn">${escapeHtml(item.statusMsg || 'Kontrol Et')}</span>`;
+            if (item.status === 'error') return `<span class="batch-status-badge error">${escapeHtml(item.statusMsg || 'Okunamadı')}</span>`;
+            return `<span class="batch-status-badge">Bekliyor</span>`;
+        }
+
+        function renderBatchCardHtml(item) {
+            const cats = item.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+            const catList = cats.slice();
+            if (item.category && !catList.includes(item.category)) catList.unshift(item.category);
+            const autoCls = item.autoFilled ? 'auto-ok' : '';
+            const jobOptions = state.jobs.length === 0
+                ? `<option value="">İş seçin</option>`
+                : state.jobs.map(j => `<option value="${escapeHtml(j.id)}" ${j.id === item.jobId ? 'selected' : ''}>${escapeHtml(j.name)}</option>`).join('');
+            const payOpts = ['Nakit', 'Kredi Kartı', 'Şirket Kartı', 'Havale / EFT']
+                .map(p => `<option value="${escapeHtml(p)}" ${p === item.paymentMethod ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+            const catOpts = catList
+                .map(c => `<option value="${escapeHtml(c)}" ${c === item.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+            return `
+                <div class="batch-card ${item.include ? '' : 'excluded'}" data-batch-id="${escapeHtml(item.id)}">
+                    <div class="batch-card-head">
+                        <input type="checkbox" class="batch-check" data-batch-field="include" ${item.include ? 'checked' : ''} aria-label="Kayda dahil et">
+                        <img src="${item.dataUrl}" class="batch-thumb" data-batch-action="preview" alt="Fiş önizleme">
+                        <div class="batch-meta">
+                            <div class="batch-filename">${escapeHtml(item.fileName)}</div>
+                            ${getBatchStatusBadgeHtml(item)}
+                            <div class="batch-card-actions">
+                                <button type="button" class="batch-mini-btn" data-batch-action="crop">Kırp</button>
+                                <button type="button" class="batch-mini-btn" data-batch-action="retry">Tekrar Oku</button>
+                                <button type="button" class="batch-mini-btn danger" data-batch-action="remove">Kaldır</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="batch-grid">
+                        <div>
+                            <label class="batch-field-label">Tutar (₺) *</label>
+                            <input type="number" step="0.01" min="0.01" inputmode="decimal" class="batch-input ${autoCls && item.amount ? 'auto-ok' : ''}" data-batch-field="amount" value="${escapeHtml(item.amount)}" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Tarih *</label>
+                            <input type="date" class="batch-input ${autoCls && item.date ? 'auto-ok' : ''}" data-batch-field="date" value="${escapeHtml(item.date)}">
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Tür</label>
+                            <select class="batch-select" data-batch-field="type">
+                                <option value="expense" ${item.type !== 'income' ? 'selected' : ''}>Gider (Çıkış)</option>
+                                <option value="income" ${item.type === 'income' ? 'selected' : ''}>Gelir (Giriş)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Kategori</label>
+                            <select class="batch-select ${autoCls ? 'auto-ok' : ''}" data-batch-field="category">${catOpts}</select>
+                        </div>
+                        <div class="full">
+                            <label class="batch-field-label">Açıklama</label>
+                            <input type="text" maxlength="140" class="batch-input ${autoCls && item.description ? 'auto-ok' : ''}" data-batch-field="description" value="${escapeHtml(item.description)}" placeholder="Örn: Yemek bedeli / İSG malzemesi">
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Firma / Usta</label>
+                            <input type="text" maxlength="80" class="batch-input ${autoCls && item.vendor ? 'auto-ok' : ''}" data-batch-field="vendor" value="${escapeHtml(item.vendor)}" placeholder="Satıcı firma">
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Fiş / Fatura No</label>
+                            <input type="text" maxlength="50" class="batch-input ${autoCls && item.receiptNo ? 'auto-ok' : ''}" data-batch-field="receiptNo" value="${escapeHtml(item.receiptNo)}" placeholder="No">
+                        </div>
+                        <div>
+                            <label class="batch-field-label">Ödeme Şekli</label>
+                            <select class="batch-select" data-batch-field="paymentMethod">${payOpts}</select>
+                        </div>
+                        <div>
+                            <label class="batch-field-label">İş Başlığı</label>
+                            <select class="batch-select" data-batch-field="jobId">${jobOptions}</select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBatchItemsList() {
+            const box = document.getElementById('batchItemsList');
+            if (!box) return;
+            if (state.batchItems.length === 0) {
+                box.innerHTML = `
+                    <div class="empty-state" style="padding:20px 14px;">
+                        <p class="empty-title">Henüz fiş seçilmedi</p>
+                        <p class="empty-desc">Galeriden bir veya birden fazla fiş/fatura fotoğrafı seçin; tutar, tarih ve kategori otomatik doldurulsun.</p>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = state.batchItems.map(renderBatchCardHtml).join('');
+            }
+            updateBatchFooterSummary();
+        }
+
+        function refreshBatchCardDom(itemId) {
+            const item = state.batchItems.find(i => i.id === itemId);
+            if (!item) return;
+            const existing = document.querySelector(`.batch-card[data-batch-id="${itemId}"]`);
+            if (!existing) {
+                renderBatchItemsList();
+                return;
+            }
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = renderBatchCardHtml(item).trim();
+            const nextEl = wrapper.firstElementChild;
+            if (nextEl) existing.replaceWith(nextEl);
+            updateBatchFooterSummary();
+        }
+
+        function updateBatchProgressUI(textOverride = '', noteOverride = '') {
+            const box = document.getElementById('batchProgressBox');
+            const total = state.batchItems.length;
+            if (total === 0) {
+                box.classList.remove('visible');
+                return;
+            }
+            const doneCount = state.batchItems.filter(i => i.status === 'done' || i.status === 'warn' || i.status === 'error').length;
+            const pct = Math.round((doneCount / total) * 100);
+            box.classList.add('visible');
+            document.getElementById('batchProgressCount').textContent = `${doneCount} / ${total}`;
+            document.getElementById('batchProgressFill').style.width = `${pct}%`;
+            if (textOverride) {
+                document.getElementById('batchProgressText').textContent = textOverride;
+            } else if (state.batchIsProcessing) {
+                document.getElementById('batchProgressText').textContent = 'Fişler sırayla okunuyor...';
+            } else {
+                document.getElementById('batchProgressText').textContent = 'Okuma tamamlandı — kontrol edip kaydedebilirsiniz';
+            }
+            const noteEl = document.getElementById('batchProgressNote');
+            if (noteOverride !== '') {
+                noteEl.textContent = noteOverride;
+            } else if (!(state.settings.apiKey || '').trim()) {
+                noteEl.textContent = 'API anahtarı kayıtlı olmadığı için alanları elle doldurup topluca kaydedebilirsiniz (Ayarlar → Gemini API).';
+            } else if (!navigator.onLine) {
+                noteEl.textContent = 'İnternet olmadığı için otomatik okuma yapılamadı; bilgileri elle girebilirsiniz.';
+            } else {
+                noteEl.textContent = 'Yanlış okunan alan varsa doğrudan kart üzerinde düzeltebilirsiniz.';
+            }
+        }
+
+        function updateBatchFooterSummary() {
+            const selected = state.batchItems.filter(i => i.include);
+            const totalExp = round2(selected.filter(i => i.type !== 'income').reduce((s, i) => s + (Number(i.amount) || 0), 0));
+            const totalInc = round2(selected.filter(i => i.type === 'income').reduce((s, i) => s + (Number(i.amount) || 0), 0));
+            const sumText = totalInc > 0
+                ? `Gider: ${formatCurrency(totalExp)} / Gelir: ${formatCurrency(totalInc)}`
+                : `Toplam: ${formatCurrency(totalExp)}`;
+            document.getElementById('batchFooterSummary').innerHTML =
+                `<span>${selected.length} / ${state.batchItems.length} fiş seçili</span><span>${sumText}</span>`;
+            const saveBtn = document.getElementById('btnBatchSave');
+            saveBtn.textContent = `Kaydet (${selected.length})`;
+            saveBtn.disabled = selected.length === 0;
+            const toggleAllBtn = document.getElementById('btnBatchToggleAll');
+            if (toggleAllBtn) {
+                const allSelected = state.batchItems.length > 0 && selected.length === state.batchItems.length;
+                toggleAllBtn.textContent = allSelected ? 'Tümünü Kaldır' : 'Tümünü Seç';
+            }
+        }
+
+        function applyAiResultToBatchItem(item, res) {
+            if (res.status === 'no_key') {
+                item.status = 'warn';
+                item.statusMsg = 'API Anahtarı Yok (Elle Girin)';
+                return;
+            }
+            if (res.status === 'offline') {
+                item.status = 'warn';
+                item.statusMsg = 'Çevrimdışı (Elle Girin)';
+                return;
+            }
+            if (res.status === 'error') {
+                item.status = 'error';
+                item.statusMsg = `Okunamadı (${res.error.slice(0, 28)})`;
+                return;
+            }
+            if (res.status === 'empty') {
+                item.status = 'warn';
+                item.statusMsg = 'Net Okunamadı';
+                return;
+            }
+            const d = res.data;
+            item.type = d.type;
+            if (d.amount !== null) item.amount = String(d.amount);
+            if (d.date) item.date = d.date;
+            if (d.category) item.category = d.category;
+            else item.category = d.type === 'income' ? 'Nakit Girişi' : 'Diğer Gider';
+            if (d.description) item.description = d.description;
+            if (d.vendor) item.vendor = d.vendor;
+            if (d.receiptNo) item.receiptNo = d.receiptNo;
+            if (d.paymentMethod) item.paymentMethod = d.paymentMethod;
+            item.autoFilled = true;
+            item.status = d.amount !== null ? 'done' : 'warn';
+            item.statusMsg = d.amount !== null ? `${res.filledCount} alan okundu` : 'Tutar eksik';
+        }
+
+        async function processBatchQueue() {
+            if (state.batchIsProcessing) return;
+            state.batchIsProcessing = true;
+            state.batchCancelled = false;
+            updateBatchProgressUI('Fişler sırayla okunuyor...');
+
+            try {
+                let processed = 0;
+                while (!state.batchCancelled) {
+                    const nextItem = state.batchItems.find(i => i.status === 'pending');
+                    if (!nextItem) break;
+                    nextItem.status = 'reading';
+                    refreshBatchCardDom(nextItem.id);
+                    updateBatchProgressUI(`Okunuyor: ${nextItem.fileName}`);
+
+                    const res = await extractReceiptFieldsWithAI(nextItem.dataUrl);
+                    if (state.batchCancelled) break;
+                    applyAiResultToBatchItem(nextItem, res);
+                    refreshBatchCardDom(nextItem.id);
+                    processed++;
+                    updateBatchProgressUI();
+
+                    // API anahtarı veya internet yoksa kalanları hızla uyarılı olarak işaretle
+                    if (res.status === 'no_key' || res.status === 'offline') {
+                        state.batchItems.forEach(it => {
+                            if (it.status === 'pending') {
+                                applyAiResultToBatchItem(it, res);
+                                refreshBatchCardDom(it.id);
+                            }
+                        });
+                        break;
+                    }
                 }
+                if (processed > 0 && !state.batchCancelled) {
+                    showToast('Galeri fişleri işlendi. Kontrol edip kaydedebilirsiniz.');
+                }
+            } finally {
+                state.batchIsProcessing = false;
+                updateBatchProgressUI();
+            }
+        }
+
+        async function reanalyzeSingleBatchItem(itemId) {
+            const item = state.batchItems.find(i => i.id === itemId);
+            if (!item) return;
+            item.status = 'reading';
+            refreshBatchCardDom(item.id);
+            const res = await extractReceiptFieldsWithAI(item.dataUrl);
+            applyAiResultToBatchItem(item, res);
+            refreshBatchCardDom(item.id);
+            updateBatchProgressUI();
+        }
+
+        async function startBatchImportFromFiles(fileList, preferredJobId = '') {
+            const files = Array.from(fileList || []).filter(f => f && (!f.type || f.type.startsWith('image/')));
+            if (files.length === 0) {
+                showToast('Geçerli bir fotoğraf seçilmedi.', 'warn');
+                return;
+            }
+
+            if (!document.getElementById('batchModal').classList.contains('open')) {
+                state.batchDefaultJobId = (preferredJobId && state.jobs.some(j => j.id === preferredJobId))
+                    ? preferredJobId
+                    : (state.jobs[0]?.id || '');
+                populateBatchJobSelect();
+                renderBatchItemsList();
+                openModal('batchModal');
+            }
+
+            updateBatchProgressUI(`${files.length} fotoğraf hazırlanıyor...`);
+            let added = 0;
+            let failed = 0;
+            for (let idx = 0; idx < files.length; idx++) {
+                const file = files[idx];
+                try {
+                    const dataUrl = await readFileToCompressedDataUrl(file, 1280, 0.78);
+                    state.batchItems.push({
+                        id: generateId('bat'),
+                        fileName: file.name || `Fis_${state.batchItems.length + 1}.jpg`,
+                        dataUrl,
+                        status: 'pending',
+                        statusMsg: '',
+                        include: true,
+                        type: 'expense',
+                        jobId: state.batchDefaultJobId,
+                        jobCustomized: false,
+                        amount: '',
+                        date: getTodayIso(),
+                        category: 'Diğer Gider',
+                        description: '',
+                        vendor: '',
+                        receiptNo: '',
+                        paymentMethod: 'Nakit',
+                        autoFilled: false
+                    });
+                    added++;
+                } catch {
+                    failed++;
+                }
+            }
+
+            if (failed > 0) {
+                showToast(`${failed} fotoğraf açılamadı (desteklenmeyen format olabilir).`, 'warn');
+            }
+            if (added === 0) {
+                updateBatchProgressUI();
+                return;
+            }
+
+            renderBatchItemsList();
+            updateBatchProgressUI();
+            processBatchQueue();
+        }
+
+        function closeBatchModalWithConfirm() {
+            if (state.batchItems.length === 0) {
+                state.batchCancelled = true;
+                closeModal('batchModal');
+                return;
+            }
+            showConfirm(
+                'Toplu Aktarımdan Çık',
+                'Listede henüz kaydedilmemiş fişler var. Çıkarsanız bu liste kapatılacak. Emin misiniz?',
+                'Evet, Çık',
+                () => {
+                    state.batchCancelled = true;
+                    state.batchItems = [];
+                    state.batchIsProcessing = false;
+                    closeModal('batchModal');
+                }
+            );
+        }
+
+        async function saveBatchItems() {
+            if (state.batchIsProcessing) {
+                showToast('Fişler hâlâ okunuyor, lütfen birkaç saniye bekleyin.', 'warn');
+                return;
+            }
+            const selected = state.batchItems.filter(i => i.include);
+            if (selected.length === 0) {
+                showToast('Kaydedilecek en az bir fiş seçin.', 'warn');
+                return;
+            }
+
+            // Kartlarda eksik iş veya tutar kontrolü
+            document.querySelectorAll('.batch-card.invalid').forEach(el => el.classList.remove('invalid'));
+            let firstInvalidEl = null;
+            let missingJob = false;
+            for (const item of selected) {
+                const jobId = item.jobId || state.batchDefaultJobId;
+                const amt = round2(item.amount);
+                if (!jobId) {
+                    missingJob = true;
+                }
+                if (!jobId || !Number.isFinite(amt) || amt <= 0) {
+                    const cardEl = document.querySelector(`.batch-card[data-batch-id="${item.id}"]`);
+                    if (cardEl) {
+                        cardEl.classList.add('invalid');
+                        if (!firstInvalidEl) firstInvalidEl = cardEl;
+                    }
+                }
+            }
+            if (firstInvalidEl) {
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast(
+                    missingJob
+                        ? 'Lütfen önce üstten bir iş başlığı oluşturun veya seçin.'
+                        : 'İşaretli fişlerden tutarı eksik olanlar var. Düzeltin veya işaretini kaldırın.',
+                    'warn'
+                );
+                return;
+            }
+
+            const baseTime = Date.now();
+            let latestDate = '';
+            let savedCount = 0;
+
+            for (let idx = 0; idx < selected.length; idx++) {
+                const item = selected[idx];
+                const receiptId = generateId('rec');
+                const imgOk = await putReceiptImage(receiptId, item.dataUrl);
+                const date = item.date || getTodayIso();
+                if (!latestDate || date > latestDate) latestDate = date;
+                const isIncome = item.type === 'income';
+                state.transactions.push({
+                    id: generateId('tx'),
+                    jobId: item.jobId || state.batchDefaultJobId,
+                    type: isIncome ? 'income' : 'expense',
+                    amount: round2(item.amount),
+                    date,
+                    category: item.category || (isIncome ? 'Nakit Girişi' : 'Diğer Gider'),
+                    description: String(item.description || '').trim(),
+                    vendor: String(item.vendor || '').trim(),
+                    receiptNo: String(item.receiptNo || '').trim(),
+                    paymentMethod: item.paymentMethod || 'Nakit',
+                    hasReceipt: imgOk,
+                    receiptId: imgOk ? receiptId : null,
+                    createdAt: baseTime + idx
+                });
+                savedCount++;
+            }
+
+            if (latestDate) {
+                const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(latestDate);
+                if (m) {
+                    state.selectedYear = Number(m[1]);
+                    state.selectedMonth = Number(m[2]) - 1;
+                }
+            }
+
+            saveData();
+            state.batchCancelled = true;
+            state.batchItems = [];
+            closeModal('batchModal');
+            renderAll();
+            showToast(`${savedCount} fiş kasa kaydı olarak eklendi.`);
+        }
             } else if (s.includes(',')) {
                 const parts = s.split(',');
                 if (parts[parts.length - 1].length <= 2) {
@@ -4302,7 +5145,23 @@ self.addEventListener('fetch', e => {
             document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal());
             document.getElementById('btnAddJob').addEventListener('click', () => openJobModal(null));
             document.getElementById('btnFabAddTx').addEventListener('click', () => openTxModal(null));
+            document.getElementById('btnQuickNewTxJobs').addEventListener('click', () => openTxModal(null));
             document.getElementById('btnSeeAllTx').addEventListener('click', () => switchTab('transactions'));
+
+            // Galeriden toplu fiş seçimi
+            const openBatchGalleryPicker = () => {
+                const inp = document.getElementById('batchGalleryInput');
+                inp.value = '';
+                inp.click();
+            };
+            document.getElementById('btnBatchGalleryJobs').addEventListener('click', openBatchGalleryPicker);
+            document.getElementById('btnBatchGalleryTx').addEventListener('click', openBatchGalleryPicker);
+            document.getElementById('btnBatchAddMore').addEventListener('click', openBatchGalleryPicker);
+            document.getElementById('batchGalleryInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = '';
+                if (files.length > 0) startBatchImportFromFiles(files);
+            });
 
             // Modal kapatma (data-close) & dışarı tıklama & ESC
             document.querySelectorAll('[data-close]').forEach(btn => {
@@ -4310,14 +5169,16 @@ self.addEventListener('fetch', e => {
             });
             document.querySelectorAll('.modal-backdrop').forEach(bd => {
                 bd.addEventListener('click', (e) => {
-                    if (e.target === bd && bd.id !== 'cropModal') {
+                    if (e.target === bd && bd.id !== 'cropModal' && bd.id !== 'batchModal') {
                         closeModal(bd.id);
                     }
                 });
             });
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && openModalStack.length > 0) {
-                    closeModal(openModalStack[openModalStack.length - 1]);
+                    const topId = openModalStack[openModalStack.length - 1];
+                    if (topId === 'batchModal') closeBatchModalWithConfirm();
+                    else closeModal(topId);
                 }
             });
 
@@ -4391,6 +5252,14 @@ self.addEventListener('fetch', e => {
 
             // Kayıt içinden hızlı iş ekleme
             document.getElementById('btnQuickAddJob').addEventListener('click', () => {
+                state.quickJobTarget = 'tx';
+                document.getElementById('quickJobNameInput').value = '';
+                openModal('quickJobModal');
+                setTimeout(() => document.getElementById('quickJobNameInput').focus(), 100);
+            });
+
+            document.getElementById('btnBatchQuickAddJob').addEventListener('click', () => {
+                state.quickJobTarget = 'batch';
                 document.getElementById('quickJobNameInput').value = '';
                 openModal('quickJobModal');
                 setTimeout(() => document.getElementById('quickJobNameInput').focus(), 100);
@@ -4410,43 +5279,46 @@ self.addEventListener('fetch', e => {
                 };
                 state.jobs.push(newJob);
                 saveData();
-                populateTxJobSelect(newJob.id);
+                if (state.quickJobTarget === 'batch') {
+                    state.batchDefaultJobId = newJob.id;
+                    populateBatchJobSelect();
+                    state.batchItems.forEach(it => {
+                        if (!it.jobCustomized) it.jobId = newJob.id;
+                    });
+                    renderBatchItemsList();
+                } else {
+                    populateTxJobSelect(newJob.id);
+                }
                 closeModal('quickJobModal');
                 renderAll();
                 showToast(`"${name}" eklendi ve seçildi.`);
             });
-
-            // Kayıt türü geçişi
-            document.getElementById('btnTypeExpense').addEventListener('click', () => setTxType('expense'));
-            document.getElementById('btnTypeIncome').addEventListener('click', () => setTxType('income'));
-
-            // Elle düzenlenince "Otomatik" etiketini kaldır
-            Object.entries(AUTO_FIELD_MAP).forEach(([key, { inputId }]) => {
-                const el = document.getElementById(inputId);
-                if (!el) return;
-                el.addEventListener('input', () => setAutoBadge(key, false));
-                el.addEventListener('change', () => setAutoBadge(key, false));
+            document.getElementById('receiptCameraInput').addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                handleReceiptFileSelected(file);
             });
-
-            // Fiş fotoğrafı seçme / kamera
-            document.getElementById('btnPickCamera').addEventListener('click', () => {
-                const inp = document.getElementById('receiptCameraInput');
-                inp.value = '';
-                inp.click();
+            document.getElementById('receiptGalleryInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []);
+                e.target.value = '';
+                if (files.length === 1) {
+                    handleReceiptFileSelected(files[0]);
+                } else if (files.length > 1) {
+                    const preferredJob = document.getElementById('txJobSelect').value;
+                    closeModal('txModal');
+                    startBatchImportFromFiles(files, preferredJob);
+                }
             });
-            document.getElementById('btnPickGallery').addEventListener('click', () => {
-                const inp = document.getElementById('receiptGalleryInput');
-                inp.value = '';
-                inp.click();
-            });
-            document.getElementById('receiptCameraInput').addEventListener('change', (e) => handleReceiptFileSelected(e.target.files?.[0]));
-            document.getElementById('receiptGalleryInput').addEventListener('change', (e) => handleReceiptFileSelected(e.target.files?.[0]));
 
             document.getElementById('receiptPreviewImg').addEventListener('click', () => {
                 if (state.txReceiptDataUrl) openReceiptViewer(null, state.txReceiptDataUrl);
             });
             document.getElementById('btnOpenCropExisting').addEventListener('click', () => {
-                if (state.txReceiptDataUrl) openCropModal(state.txReceiptDataUrl);
+                if (state.txReceiptDataUrl) {
+                    state.cropTarget = 'tx';
+                    state.cropBatchItemId = null;
+                    openCropModal(state.txReceiptDataUrl);
+                }
             });
             document.getElementById('btnRescanOcr').addEventListener('click', () => {
                 if (state.txReceiptDataUrl) analyzeReceiptWithAI(state.txReceiptDataUrl);
@@ -4457,6 +5329,92 @@ self.addEventListener('fetch', e => {
                 state.txReceiptChanged = true;
                 updateReceiptPreviewUI();
                 setOcrStatus('');
+            });
+
+            // Toplu galeri modal kontrolleri
+            document.getElementById('btnCloseBatchModal').addEventListener('click', closeBatchModalWithConfirm);
+            document.getElementById('btnBatchCancel').addEventListener('click', closeBatchModalWithConfirm);
+            document.getElementById('btnBatchSave').addEventListener('click', saveBatchItems);
+            document.getElementById('btnBatchToggleAll').addEventListener('click', () => {
+                const allSelected = state.batchItems.length > 0 && state.batchItems.every(i => i.include);
+                state.batchItems.forEach(i => { i.include = !allSelected; });
+                renderBatchItemsList();
+            });
+            document.getElementById('batchDefaultJobSelect').addEventListener('change', (e) => {
+                const newJobId = e.target.value;
+                state.batchDefaultJobId = newJobId;
+                state.batchItems.forEach(it => {
+                    if (!it.jobCustomized) {
+                        it.jobId = newJobId;
+                        const cardSel = document.querySelector(`.batch-card[data-batch-id="${it.id}"] [data-batch-field="jobId"]`);
+                        if (cardSel) cardSel.value = newJobId;
+                    }
+                });
+            });
+
+            const batchListEl = document.getElementById('batchItemsList');
+            batchListEl.addEventListener('input', (e) => {
+                const field = e.target.dataset?.batchField;
+                if (!field) return;
+                const card = e.target.closest('.batch-card');
+                const item = state.batchItems.find(i => i.id === card?.dataset.batchId);
+                if (!item) return;
+                if (field === 'amount' || field === 'date' || field === 'description' || field === 'vendor' || field === 'receiptNo') {
+                    item[field] = e.target.value;
+                    if (field === 'amount' && round2(e.target.value) > 0) card.classList.remove('invalid');
+                    updateBatchFooterSummary();
+                }
+            });
+            batchListEl.addEventListener('change', (e) => {
+                const field = e.target.dataset?.batchField;
+                if (!field) return;
+                const card = e.target.closest('.batch-card');
+                const item = state.batchItems.find(i => i.id === card?.dataset.batchId);
+                if (!item) return;
+                if (field === 'include') {
+                    item.include = e.target.checked;
+                    card.classList.toggle('excluded', !item.include);
+                    if (!item.include) card.classList.remove('invalid');
+                    updateBatchFooterSummary();
+                } else if (field === 'type') {
+                    item.type = e.target.value === 'income' ? 'income' : 'expense';
+                    const catList = item.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+                    if (!catList.includes(item.category)) item.category = catList[0];
+                    const catSel = card.querySelector('[data-batch-field="category"]');
+                    if (catSel) {
+                        catSel.innerHTML = catList.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                        catSel.value = item.category;
+                    }
+                    updateBatchFooterSummary();
+                } else if (field === 'jobId') {
+                    item.jobId = e.target.value;
+                    item.jobCustomized = true;
+                    if (item.jobId && round2(item.amount) > 0) card.classList.remove('invalid');
+                } else if (field === 'category' || field === 'paymentMethod' || field === 'date') {
+                    item[field] = e.target.value;
+                }
+            });
+            batchListEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-batch-action]');
+                if (!btn) return;
+                const card = btn.closest('.batch-card');
+                const id = card?.dataset.batchId;
+                const item = state.batchItems.find(i => i.id === id);
+                if (!item) return;
+                const action = btn.dataset.batchAction;
+                if (action === 'preview') {
+                    openReceiptViewer(null, item.dataUrl);
+                } else if (action === 'crop') {
+                    state.cropTarget = 'batch';
+                    state.cropBatchItemId = item.id;
+                    openCropModal(item.dataUrl);
+                } else if (action === 'retry') {
+                    reanalyzeSingleBatchItem(item.id);
+                } else if (action === 'remove') {
+                    state.batchItems = state.batchItems.filter(i => i.id !== id);
+                    renderBatchItemsList();
+                    updateBatchProgressUI();
+                }
             });
 
             // Kırpma & Belge Tarama kontrolleri
@@ -4477,21 +5435,44 @@ self.addEventListener('fetch', e => {
             document.getElementById('btnCropCancel').addEventListener('click', () => closeModal('cropModal'));
             document.getElementById('btnCropApplyOnly').addEventListener('click', () => {
                 if (!cropState.previewCanvas) return;
-                state.txReceiptDataUrl = warpOrCropResult();
+                const finalUrl = warpOrCropResult();
+                closeModal('cropModal');
+                if (state.cropTarget === 'batch' && state.cropBatchItemId) {
+                    const item = state.batchItems.find(i => i.id === state.cropBatchItemId);
+                    if (item) {
+                        item.dataUrl = finalUrl;
+                        refreshBatchCardDom(item.id);
+                        showToast('Fiş görseli güncellendi.');
+                    }
+                    state.cropTarget = 'tx';
+                    state.cropBatchItemId = null;
+                    return;
+                }
+                state.txReceiptDataUrl = finalUrl;
                 state.txReceiptChanged = true;
                 state.txReceiptRemoved = false;
                 updateReceiptPreviewUI();
-                closeModal('cropModal');
                 setOcrStatus('Fiş görseli hazırlandı. Dilerseniz "Fişi Otomatik Oku" butonuna dokunabilirsiniz.', 'success');
             });
             document.getElementById('btnCropApplyRead').addEventListener('click', () => {
                 if (!cropState.previewCanvas) return;
                 const finalUrl = warpOrCropResult();
+                closeModal('cropModal');
+                if (state.cropTarget === 'batch' && state.cropBatchItemId) {
+                    const item = state.batchItems.find(i => i.id === state.cropBatchItemId);
+                    state.cropTarget = 'tx';
+                    state.cropBatchItemId = null;
+                    if (item) {
+                        item.dataUrl = finalUrl;
+                        refreshBatchCardDom(item.id);
+                        reanalyzeSingleBatchItem(item.id);
+                    }
+                    return;
+                }
                 state.txReceiptDataUrl = finalUrl;
                 state.txReceiptChanged = true;
                 state.txReceiptRemoved = false;
                 updateReceiptPreviewUI();
-                closeModal('cropModal');
                 analyzeReceiptWithAI(finalUrl);
             });
 
