@@ -4373,12 +4373,31 @@
             renderAll();
             showToast(`${savedCount} fiş kasa kaydı olarak eklendi.`);
         }
+
+        function parseTurkishAmount(val) {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+                return val > 0 ? round2(val) : null;
+            }
+            if (val === null || val === undefined) return null;
+            let s = String(val).replace(/[^\d.,-]/g, '').trim();
+            if (!s) return null;
+            if (s.includes('.') && s.includes(',')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
             } else if (s.includes(',')) {
                 const parts = s.split(',');
                 if (parts[parts.length - 1].length <= 2) {
                     s = s.replace(',', '.');
                 } else {
                     s = s.replace(/,/g, '');
+                }
+            } else if (s.includes('.')) {
+                const parts = s.split('.');
+                if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+                    s = s.replace(/\./g, '');
                 }
             }
             const n = Number(s);
@@ -4418,115 +4437,6 @@
                 }
             }
             throw new Error(lastError);
-        }
-
-        async function analyzeReceiptWithAI(dataUrl) {
-            const apiKey = (state.settings.apiKey || '').trim();
-            if (!apiKey) {
-                setOcrStatus('Fiş eklendi. Otomatik okuma için Ayarlar bölümünden ücretsiz Gemini API anahtarınızı kaydedin.', 'warn', true);
-                return;
-            }
-            if (!navigator.onLine) {
-                setOcrStatus('İnternet bağlantısı yok — fiş kaydedildi, alanları elle girebilirsiniz.', 'warn');
-                return;
-            }
-
-            setOcrStatus('Fiş / fatura okunuyor, lütfen bekleyin...', 'loading');
-            try {
-                const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
-                if (!match) throw new Error('Geçersiz görsel formatı.');
-                const [, mimeType, base64Data] = match;
-
-                const prompt = [
-                    'Sen bir Türk şantiye muhasebe asistanısın. Ekteki fiş, fatura, e-arşiv veya dekont görselini oku.',
-                    'Yalnızca aşağıdaki alanlara sahip geçerli bir JSON nesnesi döndür (okunamayan alanları null bırak):',
-                    '{',
-                    '  "type": "expense" veya "income",',
-                    '  "amount": genel toplam tutar (ondalıklı sayı, nokta ayraçlı, örn 1250.50),',
-                    '  "date": "YYYY-MM-DD" formatında tarih,',
-                    '  "vendor": "satıcı firma veya usta adı",',
-                    '  "receiptNo": "fiş veya fatura numarası",',
-                    '  "paymentMethod": "Nakit" | "Kredi Kartı" | "Şirket Kartı" | "Havale / EFT",',
-                    `  "category": şu kategorilerden en uygun olanı: ${EXPENSE_CATEGORIES.join(', ')} veya gelir ise ${INCOME_CATEGORIES.join(', ')},`,
-                    '  "description": "kısa ve net harcama açıklaması (ör: Yemek Bedeli, İSG malzemesi baret/yelek, Çimento alımı)"',
-                    '}',
-                    'Not: Baret, yelek, iş ayakkabısı, eldiven, emniyet kemeri, gözlük, maske, İSG eğitimi/rapor alımları için category mutlaka "İSG Gideri" olsun.'
-                ].join('\n');
-
-                const { text } = await callGeminiWithFallback(apiKey, [
-                    { text: prompt },
-                    { inlineData: { mimeType, data: base64Data } }
-                ], true);
-
-                const cleaned = text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-                const parsed = JSON.parse(cleaned);
-                let filled = 0;
-
-                if (parsed.type === 'income' || parsed.type === 'expense') {
-                    setTxType(parsed.type);
-                }
-
-                const amt = parseTurkishAmount(parsed.amount);
-                if (amt !== null) {
-                    document.getElementById('txAmountInput').value = String(amt);
-                    setAutoBadge('amount', true);
-                    filled++;
-                }
-
-                if (typeof parsed.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date.trim())) {
-                    document.getElementById('txDateInput').value = parsed.date.trim();
-                    setAutoBadge('date', true);
-                    filled++;
-                }
-
-                if (typeof parsed.category === 'string' && parsed.category.trim()) {
-                    const catList = state.txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-                    const found = catList.find(c => c.toLocaleLowerCase('tr-TR') === parsed.category.trim().toLocaleLowerCase('tr-TR'));
-                    if (found) {
-                        document.getElementById('txCategorySelect').value = found;
-                        setAutoBadge('category', true);
-                        filled++;
-                    }
-                }
-
-                if (typeof parsed.description === 'string' && parsed.description.trim()) {
-                    document.getElementById('txDescriptionInput').value = parsed.description.trim().slice(0, 140);
-                    setAutoBadge('description', true);
-                    filled++;
-                }
-
-                if (typeof parsed.vendor === 'string' && parsed.vendor.trim()) {
-                    document.getElementById('txVendorInput').value = parsed.vendor.trim().slice(0, 80);
-                    setAutoBadge('vendor', true);
-                    filled++;
-                }
-
-                if (typeof parsed.receiptNo === 'string' && parsed.receiptNo.trim()) {
-                    document.getElementById('txReceiptNoInput').value = parsed.receiptNo.trim().slice(0, 50);
-                    setAutoBadge('receiptNo', true);
-                    filled++;
-                }
-
-                if (typeof parsed.paymentMethod === 'string') {
-                    const pmSel = document.getElementById('txPaymentSelect');
-                    const matchedOpt = Array.from(pmSel.options).find(
-                        o => o.value.toLocaleLowerCase('tr-TR') === parsed.paymentMethod.trim().toLocaleLowerCase('tr-TR')
-                    );
-                    if (matchedOpt) {
-                        pmSel.value = matchedOpt.value;
-                        setAutoBadge('paymentMethod', true);
-                        filled++;
-                    }
-                }
-
-                if (filled > 0) {
-                    setOcrStatus(`${filled} alan otomatik dolduruldu. Yanlış okunan alanları elle düzeltip kaydedebilirsiniz.`, 'success');
-                } else {
-                    setOcrStatus('Fiş okundu ancak net alan çıkarılamadı. Lütfen elle doldurun.', 'warn');
-                }
-            } catch (err) {
-                setOcrStatus(`Fiş okunamadı (${err.message || 'hata'}). Bilgileri elle girebilirsiniz.`, 'error');
-            }
         }
 
         /* =====================================================================
@@ -5292,6 +5202,34 @@ self.addEventListener('fetch', e => {
                 closeModal('quickJobModal');
                 renderAll();
                 showToast(`"${name}" eklendi ve seçildi.`);
+            });
+
+            // İşlem türü (Gider / Gelir) ve otomatik okuma etiketi temizleme
+            document.getElementById('btnTypeExpense').addEventListener('click', () => {
+                setTxType('expense');
+                setAutoBadge('category', false);
+            });
+            document.getElementById('btnTypeIncome').addEventListener('click', () => {
+                setTxType('income');
+                setAutoBadge('category', false);
+            });
+            Object.entries(AUTO_FIELD_MAP).forEach(([key, map]) => {
+                const inp = document.getElementById(map.inputId);
+                if (!inp) return;
+                const evt = inp.tagName === 'SELECT' ? 'change' : 'input';
+                inp.addEventListener(evt, () => setAutoBadge(key, false));
+            });
+
+            // Fiş kamera ve galeri butonları
+            document.getElementById('btnPickCamera').addEventListener('click', () => {
+                const inp = document.getElementById('receiptCameraInput');
+                inp.value = '';
+                inp.click();
+            });
+            document.getElementById('btnPickGallery').addEventListener('click', () => {
+                const inp = document.getElementById('receiptGalleryInput');
+                inp.value = '';
+                inp.click();
             });
             document.getElementById('receiptCameraInput').addEventListener('change', (e) => {
                 const file = e.target.files?.[0];
