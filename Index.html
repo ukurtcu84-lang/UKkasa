@@ -1,0 +1,4386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Şantiye Kasası Mobil</title>
+    <!-- PWA & Mobil Uygulama Etiketleri -->
+    <meta name="description" content="Şantiye harcamalarınızı, iş başlıklarınızı ve fiş fotoğraflarınızı telefonunuzdan takip edip aylık Excel dökümü alabileceğiniz mobil kasa uygulaması.">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="msapplication-TileColor" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Şantiye Kasası">
+    <meta name="application-name" content="Şantiye Kasası">
+    <meta name="format-detection" content="telephone=no">
+    <!-- Uygulama İkonu (SVG Favicon — Tamamen Gömülü) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Crect x='14' y='14' width='72' height='72' rx='18' fill='%23f59e0b'/%3E%3Cpath d='M25 60a25 25 0 0150 0M21 60h58v8a6 6 0 01-6 6H27a6 6 0 01-6-6v-8zm29-25v25m-12-20v20m24-20v20' fill='none' stroke='%230f172a' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Tamamen Gömülü Stiller (Harici CSS / CDN Bağımlılığı Yoktur) -->
+    <style>
+        :root {
+            --bg-outer: #dbe4ee;
+            --bg-app: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --slate-950: #020617;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-100: #fef3c7;
+            --amber-50: #fffbeb;
+            --amber-900: #78350f;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --emerald-100: #d1fae5;
+            --emerald-50: #ecfdf5;
+            --emerald-400: #34d399;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+            --rose-200: #fecdd3;
+            --rose-100: #ffe4e6;
+            --rose-50: #fff1f2;
+            --rose-400: #fb7185;
+            --sky-600: #0284c7;
+            --sky-700: #0369a1;
+            --sky-200: #bae6fd;
+            --sky-100: #e0f2fe;
+            --sky-50: #f0f9ff;
+            --sky-950: #082f49;
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 12px;
+            --radius-sm: 9px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-card: 0 3px 12px rgba(15, 23, 42, 0.05);
+            --shadow-nav: 0 -4px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-outer);
+            color: var(--slate-900);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            line-height: 1.4;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Uygulama İskeleti */
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--bg-app);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.14);
+        }
+
+        /* Üst Başlık */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: linear-gradient(180deg, #0f172a 0%, #172133 100%);
+            color: #ffffff;
+            padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.24);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--amber-500);
+            color: var(--slate-950);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #ffffff;
+        }
+
+        .brand-subtitle {
+            margin: 1px 0 0;
+            font-size: 11px;
+            color: var(--slate-400);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-excel-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 11px;
+            border-radius: 11px;
+            background: var(--emerald-600);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            transition: background 0.15s;
+        }
+
+        .btn-excel-top:hover {
+            background: #10b981;
+        }
+
+        .btn-icon-top {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--slate-800);
+            border: 1px solid var(--slate-700);
+            color: var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .btn-icon-top:hover {
+            background: var(--slate-700);
+            color: #ffffff;
+        }
+
+        .indicator-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--emerald-400);
+            box-shadow: 0 0 0 2px var(--slate-800);
+        }
+
+        .indicator-dot.sky {
+            background: #38bdf8;
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        /* Ay Seçici */
+        .month-bar {
+            margin-top: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .month-nav-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e2e8f0;
+            transition: background 0.15s;
+        }
+
+        .month-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .month-center {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .month-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .month-today-btn {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--slate-950);
+            background: var(--amber-500);
+            padding: 3px 7px;
+            border-radius: 999px;
+        }
+
+        /* Özet Kartları */
+        .kpi-grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 7px;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .kpi-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--slate-300);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .kpi-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .kpi-val {
+            margin: 3px 0 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-val.income { color: #6ee7b7; }
+        .kpi-val.expense { color: #fda4af; }
+        .kpi-val.net-pos { color: #fde68a; }
+        .kpi-val.net-neg { color: #fda4af; }
+
+        /* Şerit Bildirimleri */
+        .banner {
+            padding: 9px 14px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .banner-demo {
+            background: var(--amber-100);
+            color: var(--amber-900);
+            border-bottom: 1px solid #fcd34d;
+        }
+
+        .banner-offline {
+            background: var(--slate-800);
+            color: #fcd34d;
+            border-bottom: 1px solid var(--slate-700);
+            font-size: 11px;
+            font-weight: 600;
+            justify-content: flex-start;
+        }
+
+        .banner-install {
+            background: var(--sky-50);
+            color: var(--sky-950);
+            border-bottom: 1px solid var(--sky-200);
+        }
+
+        .banner-link {
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: underline;
+            color: var(--amber-900);
+            flex-shrink: 0;
+        }
+
+        .banner-install-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--sky-600);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .banner-install-btn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--sky-600);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .banner-close-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            color: var(--sky-700);
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Ana İçerik */
+        .app-main {
+            flex: 1;
+            padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--slate-900);
+            letter-spacing: -0.01em;
+        }
+
+        .section-sub {
+            margin: 1px 0 0;
+            font-size: 11px;
+            color: var(--slate-500);
+        }
+
+        .spacer-lg {
+            margin-top: 20px;
+        }
+
+        /* Butonlar */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-amber {
+            background: var(--amber-500);
+            color: var(--slate-950);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+        }
+
+        .btn-amber:hover { background: var(--amber-600); }
+
+        .btn-dark {
+            background: var(--slate-900);
+            color: #ffffff;
+        }
+
+        .btn-dark:hover { background: var(--slate-800); }
+
+        .btn-emerald {
+            background: var(--emerald-600);
+            color: #ffffff;
+        }
+
+        .btn-emerald:hover { background: var(--emerald-700); }
+
+        .btn-sky {
+            background: var(--sky-600);
+            color: #ffffff;
+        }
+
+        .btn-sky:hover { background: var(--sky-700); }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--slate-800);
+            border: 1px solid var(--slate-300);
+        }
+
+        .btn-outline:hover { background: var(--slate-50); }
+
+        .btn-soft {
+            background: var(--slate-100);
+            color: var(--slate-800);
+        }
+
+        .btn-soft:hover { background: var(--slate-200); }
+
+        .btn-danger-soft {
+            background: var(--rose-50);
+            color: var(--rose-700);
+            border: 1px solid var(--rose-200);
+        }
+
+        .btn-danger-soft:hover { background: var(--rose-100); }
+
+        .btn-danger {
+            background: var(--rose-600);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover { background: var(--rose-700); }
+
+        /* Kartlar */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stack-sm {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        /* İş Başlığı Kartı */
+        .job-card {
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            position: relative;
+        }
+
+        .job-card-bar {
+            height: 4px;
+            width: 100%;
+        }
+
+        .job-card-body {
+            padding: 13px 14px;
+        }
+
+        .job-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .job-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .job-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .job-name {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-900);
+            word-break: break-word;
+        }
+
+        .job-note {
+            margin: 3px 0 0;
+            font-size: 11px;
+            color: var(--slate-500);
+        }
+
+        .status-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .status-active { background: var(--emerald-100); color: var(--emerald-700); }
+        .status-completed { background: var(--sky-100); color: var(--sky-700); }
+        .status-paused { background: var(--amber-100); color: var(--amber-900); }
+
+        .job-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--slate-200);
+            border-radius: 11px;
+            padding: 8px;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--slate-500);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .metric-val {
+            font-size: 12px;
+            font-weight: 800;
+            margin: 2px 0 0;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .text-expense { color: var(--rose-600); }
+        .text-income { color: var(--emerald-600); }
+        .text-muted { color: var(--slate-500); }
+
+        .budget-wrap {
+            margin-top: 10px;
+        }
+
+        .budget-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--slate-600);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .budget-meta .over { color: var(--rose-600); font-weight: 800; }
+
+        .progress-track {
+            height: 7px;
+            border-radius: 999px;
+            background: var(--slate-200);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 11px;
+            padding-top: 10px;
+            border-top: 1px solid var(--slate-100);
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .action-btn:hover { background: var(--slate-200); }
+        .action-btn.primary { background: var(--amber-100); color: var(--amber-900); }
+        .action-btn.edit { background: var(--sky-50); color: var(--sky-700); border: 1px solid var(--sky-200); }
+        .action-btn.del { background: var(--rose-50); color: var(--rose-700); border: 1px solid var(--rose-200); }
+        .action-btn.receipt { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #a7f3d0; }
+
+        /* Kayıt (Harcama/Gelir) Kartı */
+        .tx-card {
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tx-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .tx-left {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tx-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 4px;
+        }
+
+        .job-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .job-chip-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .tx-type-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .tx-type-expense { background: var(--rose-100); color: var(--rose-700); }
+        .tx-type-income { background: var(--emerald-100); color: var(--emerald-700); }
+
+        .tx-desc {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--slate-900);
+            word-break: break-word;
+        }
+
+        .tx-meta {
+            margin: 3px 0 0;
+            font-size: 11px;
+            color: var(--slate-500);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+        }
+
+        .tx-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .tx-amount {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .tx-date {
+            margin: 2px 0 0;
+            font-size: 11px;
+            color: var(--slate-500);
+            font-weight: 600;
+        }
+
+        .tx-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px solid var(--slate-100);
+        }
+
+        /* Filtre & Arama */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding-left: 36px !important;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+
+        .chip-row::-webkit-scrollbar { display: none; }
+
+        .chip {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-600);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .chip.active {
+            background: var(--slate-900);
+            color: #ffffff;
+            border-color: var(--slate-900);
+        }
+
+        .filter-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--slate-200);
+            border-radius: 13px;
+            padding: 9px 10px;
+            margin-top: 9px;
+            margin-bottom: 10px;
+        }
+
+        /* Form Alanları */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+
+        .auto-badge {
+            font-size: 10px;
+            font-weight: 800;
+            background: var(--emerald-100);
+            color: var(--emerald-700);
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .inline-link-btn {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--amber-600);
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            border-radius: 11px;
+            border: 1px solid var(--slate-300);
+            background: #ffffff;
+            color: var(--slate-900);
+            padding: 10px 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--amber-500);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 62px;
+        }
+
+        @media (max-width: 640px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* Segmented Gider / Gelir Seçici */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            background: var(--slate-100);
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .seg-btn {
+            padding: 10px 8px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--slate-600);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .seg-btn.active-expense {
+            background: var(--rose-600);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25);
+        }
+
+        .seg-btn.active-income {
+            background: var(--emerald-600);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+
+        /* Renk Seçici */
+        .color-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 3px solid transparent;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+            transition: transform 0.12s;
+        }
+
+        .color-swatch.selected {
+            border-color: var(--slate-900);
+            transform: scale(1.1);
+        }
+
+        /* Fiş Tarama Kutusu */
+        .receipt-box {
+            border: 1.5px dashed var(--amber-500);
+            background: var(--amber-50);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .receipt-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .receipt-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--amber-900);
+        }
+
+        .receipt-sub {
+            margin: 1px 0 0;
+            font-size: 11px;
+            color: #92400e;
+        }
+
+        .receipt-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .receipt-preview {
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1px solid #fde68a;
+            border-radius: 11px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .receipt-thumb {
+            width: 58px;
+            height: 58px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid var(--slate-200);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .receipt-preview-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .receipt-filename {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--slate-800);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .receipt-mini-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .mini-btn {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+        }
+
+        .mini-btn.sky { background: var(--sky-50); color: var(--sky-700); }
+        .mini-btn.amber { background: var(--amber-100); color: var(--amber-900); }
+        .mini-btn.danger { background: var(--rose-50); color: var(--rose-700); }
+
+        .status-box {
+            margin-top: 8px;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .status-box.loading { background: #ffffff; border: 1px solid #cbd5e1; color: var(--slate-800); }
+        .status-box.success { background: var(--emerald-50); border: 1px solid #a7f3d0; color: var(--emerald-700); }
+        .status-box.warn { background: var(--amber-100); border: 1px solid #fcd34d; color: var(--amber-900); }
+        .status-box.error { background: var(--rose-50); border: 1px solid var(--rose-200); color: var(--rose-700); }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid var(--slate-200);
+            border-top-color: var(--amber-500);
+            border-radius: 999px;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hızlı İş Ekleme Kutusu */
+        .inline-job-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--slate-300);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .inline-job-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Rapor Tablosu / Satırlar */
+        .report-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .report-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .report-row:first-child { padding-top: 0; }
+
+        .report-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* Boş Durum */
+        .empty-state {
+            text-align: center;
+            padding: 28px 18px;
+            background: var(--surface);
+            border: 1px dashed var(--slate-300);
+            border-radius: var(--radius-xl);
+            color: var(--slate-500);
+        }
+
+        .empty-title {
+            margin: 8px 0 3px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--slate-800);
+        }
+
+        .empty-sub {
+            margin: 0 0 12px;
+            font-size: 12px;
+        }
+
+        /* Alt Gezinme Çubuğu */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 35;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border-top: 1px solid var(--slate-200);
+            display: grid;
+            grid-template-columns: 1fr 1fr 68px 1fr;
+            align-items: center;
+            padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+            box-shadow: var(--shadow-nav);
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 5px 4px;
+            border-radius: 11px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-500);
+        }
+
+        .nav-btn.active {
+            color: var(--slate-900);
+            background: var(--slate-100);
+        }
+
+        .fab-slot {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .fab-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 999px;
+            background: var(--amber-500);
+            color: var(--slate-950);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -28px;
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.48);
+        }
+
+        .fab-btn:hover { background: var(--amber-600); }
+
+        /* Modal / Bottom Sheet */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(2, 6, 23, 0.62);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.viewer { z-index: 70; background: rgba(2, 6, 23, 0.96); align-items: stretch; }
+        .modal-overlay.confirm { z-index: 90; align-items: center; padding: 16px; }
+
+        @media (min-width: 560px) {
+            .modal-overlay:not(.viewer) {
+                align-items: center;
+                padding: 16px;
+            }
+            .modal-sheet {
+                border-radius: 24px !important;
+                max-width: 440px;
+            }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 94vh;
+            background: #ffffff;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(2, 6, 23, 0.4);
+            animation: slideUp 0.2s ease-out;
+        }
+
+        .modal-sheet.confirm-box {
+            border-radius: 22px;
+            max-width: 360px;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0.7; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--slate-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .modal-sub {
+            margin: 2px 0 0;
+            font-size: 11px;
+            color: var(--slate-500);
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
+        }
+
+        .modal-footer {
+            padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+            border-top: 1px solid var(--slate-100);
+            background: var(--surface-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Tam Ekran Fiş Görüntüleyici */
+        .viewer-wrap {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        .viewer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--slate-800);
+            color: #ffffff;
+        }
+
+        .viewer-img-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            overflow: auto;
+        }
+
+        .viewer-img-area img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        .viewer-foot {
+            padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+            background: rgba(15, 23, 42, 0.96);
+            border-top: 1px solid var(--slate-800);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .viewer-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            font-size: 12px;
+        }
+
+        .viewer-meta-label { color: var(--slate-400); font-size: 10px; margin: 0; }
+        .viewer-meta-val { color: #ffffff; font-weight: 700; margin: 1px 0 0; }
+
+        /* Ayarlar Kutuları */
+        .settings-card {
+            background: var(--surface-soft);
+            border: 1px solid var(--slate-200);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .settings-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--slate-800);
+        }
+
+        .settings-text {
+            margin: 0;
+            font-size: 11px;
+            color: var(--slate-600);
+            line-height: 1.45;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-gray { background: var(--slate-200); color: var(--slate-700); }
+        .badge-green { background: var(--emerald-100); color: var(--emerald-700); }
+        .badge-amber { background: var(--amber-100); color: var(--amber-900); }
+
+        .input-eye-wrap {
+            position: relative;
+        }
+
+        .input-eye-wrap .input {
+            padding-right: 42px;
+            font-size: 13px;
+        }
+
+        .eye-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            color: var(--slate-500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .eye-btn:hover { background: var(--slate-100); color: var(--slate-800); }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .pwa-steps {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 11px;
+            color: var(--slate-700);
+            line-height: 1.5;
+        }
+
+        .pwa-steps p { margin: 0 0 3px; }
+        .pwa-steps p:last-child { margin-bottom: 0; }
+
+        details.pwa-details {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        details.pwa-details summary {
+            padding: 9px 11px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-700);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .pwa-details-body {
+            padding: 8px 11px 11px;
+            border-top: 1px solid var(--slate-100);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Toast Bildirimleri */
+        .toast-container {
+            position: fixed;
+            top: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: 90%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--slate-900);
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.28);
+            text-align: center;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        .toast.success { background: var(--emerald-700); }
+        .toast.error { background: var(--rose-700); }
+        .toast.info { background: var(--sky-700); }
+
+        .tiny-note {
+            font-size: 10px;
+            color: var(--slate-500);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--slate-200);
+            margin: 2px 0;
+        }
+    </style>
+
+    <!-- Excel (.xlsx) Çıktısı için SheetJS (Sayfayı yavaşlatmaz; çevrimdışıysa otomatik CSV iner) -->
+    <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ÜST SABİT BAŞLIK + AY SEÇİCİ + ÖZET KARTLARI -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a9 9 0 0118 0M2 15h20v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2zm10-9v9m-4-7.5V15m8-7.5V15"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1 id="headerTitle" class="brand-title">Şantiye Kasası</h1>
+                        <p id="headerSubtitle" class="brand-subtitle">Mobil Harcama &amp; Kasa Takibi</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="btnQuickExcel" class="btn-excel-top" title="Bu Ayın Excel Dökümünü İndir">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Excel</span>
+                    </button>
+                    <button type="button" id="btnOpenSettings" class="btn-icon-top" aria-label="Ayarlar ve Kurulum" title="Ayarlar ve Kurulum">
+                        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="settingsIndicatorDot" class="indicator-dot hidden"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ay Seçici -->
+            <div class="month-bar">
+                <button type="button" id="btnPrevMonth" class="month-nav-btn" aria-label="Önceki Ay">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="month-center">
+                    <span id="selectedMonthLabel" class="month-label">Aralık 2026</span>
+                    <button type="button" id="btnThisMonth" class="month-today-btn hidden">Bu Ay</button>
+                </div>
+                <button type="button" id="btnNextMonth" class="month-nav-btn" aria-label="Sonraki Ay">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Aylık KPI Özeti -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <p class="kpi-label"><span class="kpi-dot" style="background:#34d399;"></span>Aylık Giriş</p>
+                    <p id="kpiIncome" class="kpi-val income">0,00 ₺</p>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-label"><span class="kpi-dot" style="background:#fb7185;"></span>Aylık Gider</p>
+                    <p id="kpiExpense" class="kpi-val expense">0,00 ₺</p>
+                </div>
+                <div class="kpi-card">
+                    <p class="kpi-label"><span class="kpi-dot" style="background:#fbbf24;"></span>Kalan (Net)</p>
+                    <p id="kpiNet" class="kpi-val net-pos">0,00 ₺</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Uyarı ve Durum Şeritleri -->
+        <div id="demoBanner" class="banner banner-demo hidden">
+            <span>Örnek kayıtlarla görüntülüyorsunuz. Kendi şantiyeniz için sıfırlayabilirsiniz.</span>
+            <button type="button" id="btnDismissDemo" class="banner-link">Sıfırla</button>
+        </div>
+
+        <div id="offlineBanner" class="banner banner-offline hidden">
+            <span class="kpi-dot" style="background:#fbbf24;"></span>
+            <span>Çevrimdışı mod — Kayıtlar ve fişler telefon hafızasına kaydediliyor.</span>
+        </div>
+
+        <div id="installBanner" class="banner banner-install hidden">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="banner-install-icon">
+                    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16"/>
+                    </svg>
+                </span>
+                <span style="font-weight:700;font-size:12px;">Ana ekrana uygulama olarak kurun</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <button type="button" id="btnBannerInstall" class="banner-install-btn">Yükle</button>
+                <button type="button" id="btnDismissInstallBanner" class="banner-close-btn" aria-label="Kapat">&times;</button>
+            </div>
+        </div>
+
+        <!-- ANA İÇERİK -->
+        <main class="app-main">
+            <!-- SEKME 1: İŞLER -->
+            <section id="tab-jobs">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">İş Başlıkları</h2>
+                        <p class="section-sub">Önce iş adını oluşturun, altına harcama veya avans girin.</p>
+                    </div>
+                    <button type="button" id="btnOpenNewJob" class="btn btn-amber btn-sm">+ Yeni İş Adı</button>
+                </div>
+
+                <div id="jobsList" class="stack"></div>
+
+                <div class="section-head spacer-lg">
+                    <div>
+                        <h2 class="section-title">Bu Ayın Son Kayıtları</h2>
+                        <p class="section-sub">Hızlıca fiş görüntüleyin, düzenleyin veya silin.</p>
+                    </div>
+                    <button type="button" id="btnGoAllTx" class="inline-link-btn">Tümünü Gör &rarr;</button>
+                </div>
+
+                <div id="recentTxList" class="stack"></div>
+            </section>
+
+            <!-- SEKME 2: KAYITLAR -->
+            <section id="tab-transactions" class="hidden">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">Kasa Kayıtları</h2>
+                        <p id="txMonthHint" class="section-sub">Seçili aya ait tüm hareketler</p>
+                    </div>
+                    <button type="button" id="btnAddTxFromTab" class="btn btn-amber btn-sm">+ Kayıt Ekle</button>
+                </div>
+
+                <div class="search-wrap">
+                    <span class="search-icon">
+                        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="searchInput" class="input search-input" placeholder="Açıklama, firma, fiş no veya iş adı ara...">
+                </div>
+
+                <div class="field" style="margin-bottom:8px;">
+                    <select id="filterJobSelect" class="select" aria-label="İş başlığına göre filtrele">
+                        <option value="all">Tüm İş Başlıkları</option>
+                    </select>
+                </div>
+
+                <div id="typeFilterChips" class="chip-row">
+                    <button type="button" data-filter-type="all" class="chip active">Tümü</button>
+                    <button type="button" data-filter-type="expense" class="chip">Gider</button>
+                    <button type="button" data-filter-type="income" class="chip">Gelir</button>
+                    <button type="button" data-filter-type="receipt" class="chip">Fişli Kayıtlar</button>
+                </div>
+
+                <div class="filter-summary">
+                    <div>
+                        <p class="metric-label">Kayıt Sayısı</p>
+                        <p id="filterCount" class="metric-val">0</p>
+                    </div>
+                    <div>
+                        <p class="metric-label">Toplam Gider</p>
+                        <p id="filterExpense" class="metric-val text-expense">0,00 ₺</p>
+                    </div>
+                    <div>
+                        <p class="metric-label">Toplam Gelir</p>
+                        <p id="filterIncome" class="metric-val text-income">0,00 ₺</p>
+                    </div>
+                </div>
+
+                <div id="txList" class="stack"></div>
+            </section>
+
+            <!-- SEKME 3: RAPOR & YEDEK -->
+            <section id="tab-report" class="hidden">
+                <div class="stack">
+                    <!-- Excel / CSV Dökümü -->
+                    <div class="card">
+                        <h2 class="section-title">Excel / CSV Döküm Al</h2>
+                        <p class="section-sub" style="margin-bottom:11px;">Excel (.xlsx) dosyası 2 sayfa içerir: <strong>Kasa Kayıtları</strong> ve <strong>İş Bazlı Özet</strong> (fiş no ve fiş fotoğraf durumu dahil).</p>
+
+                        <div class="field-row" style="margin-bottom:11px;">
+                            <div class="field">
+                                <label for="exportScope" class="field-label">Dönem</label>
+                                <select id="exportScope" class="select">
+                                    <option value="month">Seçili Ay</option>
+                                    <option value="all">Tüm Kayıtlar</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="exportJobSelect" class="field-label">İş Başlığı</label>
+                                <select id="exportJobSelect" class="select">
+                                    <option value="all">Tüm İşler</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="report-grid-2">
+                            <button type="button" id="btnExportExcel" class="btn btn-emerald">Excel İndir (.xlsx)</button>
+                            <button type="button" id="btnExportCsv" class="btn btn-outline">CSV İndir</button>
+                        </div>
+                    </div>
+
+                    <!-- İş Bazlı Aylık Özet -->
+                    <div class="card">
+                        <h2 class="section-title" style="margin-bottom:8px;">İş Bazlı Aylık Özet</h2>
+                        <div id="reportJobsBreakdown"></div>
+                    </div>
+
+                    <!-- Kategori Dağılımı -->
+                    <div class="card">
+                        <h2 class="section-title" style="margin-bottom:8px;">Gider Kategori Dağılımı</h2>
+                        <div id="reportCategoryBreakdown"></div>
+                    </div>
+
+                    <!-- Yedekleme ve Veri Yönetimi -->
+                    <div class="card">
+                        <h2 class="section-title">Yedekleme &amp; Veri Yönetimi</h2>
+                        <p class="section-sub" style="margin-bottom:11px;">Kayıtlarınız ve fiş görselleriniz yalnızca bu cihazda saklanır. Düzenli JSON yedek almanız önerilir.</p>
+                        <div class="stack-sm">
+                            <button type="button" id="btnExportJson" class="btn btn-dark btn-full">JSON Yedek Al (Fişler Dahil)</button>
+                            <button type="button" id="btnImportJsonTrigger" class="btn btn-outline btn-full">JSON Yedek Geri Yükle</button>
+                            <input type="file" id="inputImportJson" accept=".json,application/json" class="sr-only">
+                            <div class="report-grid-2" style="margin-top:2px;">
+                                <button type="button" id="btnLoadDemo" class="btn btn-soft btn-sm">Örnek Veri Yükle</button>
+                                <button type="button" id="btnClearAllData" class="btn btn-danger-soft btn-sm">Tümünü Temizle</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ALT GEZİNME ÇUBUĞU -->
+        <nav class="bottom-nav" aria-label="Ana menü">
+            <button type="button" data-tab="jobs" class="nav-btn active">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                </svg>
+                <span>İşler</span>
+            </button>
+            <button type="button" data-tab="transactions" class="nav-btn">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+                </svg>
+                <span>Kayıtlar</span>
+            </button>
+            <div class="fab-slot">
+                <button type="button" id="btnFabAdd" class="fab-btn" aria-label="Yeni Kasa Kaydı Ekle" title="Yeni Kasa Kaydı Ekle">
+                    <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                    </svg>
+                </button>
+            </div>
+            <button type="button" data-tab="report" class="nav-btn">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 15V9m5 6V5m5 10v-4"/>
+                </svg>
+                <span>Rapor</span>
+            </button>
+        </nav>
+
+        <!-- MODAL 1: İŞ BAŞLIĞI EKLE / DÜZENLE -->
+        <div id="jobModal" class="modal-overlay hidden">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="jobModalTitle" class="modal-title">Yeni İş Başlığı</h3>
+                        <p class="modal-sub">Örn: A Blok Kaba İnşaat, Elektrik İşleri</p>
+                    </div>
+                    <button type="button" data-close="jobModal" class="modal-close" aria-label="Kapat">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="jobForm" class="modal-body">
+                    <input type="hidden" id="jobIdInput">
+                    <div class="field">
+                        <label for="jobNameInput" class="field-label">İşin Adı *</label>
+                        <input type="text" id="jobNameInput" class="input" required maxlength="60" placeholder="Örn: A Blok Kaba İnşaat">
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="jobBudgetInput" class="field-label">Bütçe (₺, İsteğe Bağlı)</label>
+                            <input type="text" inputmode="decimal" id="jobBudgetInput" class="input" placeholder="Örn: 250000">
+                        </div>
+                        <div class="field">
+                            <label for="jobStatusInput" class="field-label">Durum</label>
+                            <select id="jobStatusInput" class="select">
+                                <option value="active">Aktif</option>
+                                <option value="paused">Beklemede</option>
+                                <option value="completed">Tamamlandı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label">Renk Seçimi</span>
+                        <div id="jobColorPicker" class="color-row"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="jobNoteInput" class="field-label">Açıklama / Konum (İsteğe Bağlı)</label>
+                        <textarea id="jobNoteInput" class="textarea" maxlength="160" placeholder="Örn: Zemin ve 1. kat betonarme işleri"></textarea>
+                    </div>
+                </form>
+
+                <div class="modal-footer">
+                    <button type="submit" form="jobForm" id="btnSaveJob" class="btn btn-amber btn-full">İş Başlığını Kaydet</button>
+                    <button type="button" id="btnDeleteJobInModal" class="btn btn-danger-soft btn-full hidden">Bu İş Başlığını ve Kayıtlarını Sil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 2: HARCAMA / GELİR KAYDI EKLE / DÜZENLE -->
+        <div id="txModal" class="modal-overlay hidden">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="txModalTitle" class="modal-title">Yeni Kasa Kaydı</h3>
+                        <p class="modal-sub">Fiş fotoğrafı ekleyip otomatik doldurabilirsiniz.</p>
+                    </div>
+                    <button type="button" data-close="txModal" class="modal-close" aria-label="Kapat">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="txForm" class="modal-body">
+                    <input type="hidden" id="txIdInput">
+
+                    <!-- Fiş / Fatura Tarama Bölümü -->
+                    <div class="receipt-box">
+                        <div class="receipt-head">
+                            <div>
+                                <p class="receipt-title">Fiş / Fatura Tara &amp; Ekle</p>
+                                <p class="receipt-sub">Fotoğraftan otomatik doldurur; elle düzeltebilirsiniz.</p>
+                            </div>
+                        </div>
+
+                        <div class="receipt-btn-grid">
+                            <button type="button" id="btnPickCamera" class="btn btn-amber btn-sm">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+                                    <circle cx="12" cy="13" r="3.5"/>
+                                </svg>
+                                <span>Fotoğraf Çek</span>
+                            </button>
+                            <button type="button" id="btnPickGallery" class="btn btn-outline btn-sm">
+                                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l5-5 4 4 3-3 6 5"/>
+                                </svg>
+                                <span>Galeriden Seç</span>
+                            </button>
+                        </div>
+
+                        <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" class="sr-only">
+                        <input type="file" id="receiptGalleryInput" accept="image/*" class="sr-only">
+
+                        <div id="receiptPreviewCard" class="receipt-preview hidden">
+                            <img id="receiptPreviewImg" src="" alt="Seçilen fiş önizlemesi" class="receipt-thumb">
+                            <div class="receipt-preview-info">
+                                <p id="receiptFileNameLabel" class="receipt-filename">fis.jpg</p>
+                                <div class="receipt-mini-actions">
+                                    <button type="button" id="btnPreviewReceiptFull" class="mini-btn sky">Büyüt</button>
+                                    <button type="button" id="btnRescanReceipt" class="mini-btn amber">Yeniden Tara</button>
+                                    <button type="button" id="btnRemoveReceipt" class="mini-btn danger">Kaldır</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="receiptStatusBox" class="status-box hidden"></div>
+                    </div>
+
+                    <!-- Gider / Gelir Seçimi -->
+                    <div class="field">
+                        <div class="field-label-row">
+                            <span class="field-label">İşlem Türü</span>
+                            <span id="badge-txType" class="auto-badge hidden">Otomatik</span>
+                        </div>
+                        <div class="segmented">
+                            <button type="button" data-tx-type="expense" class="seg-btn active-expense">Gider (Harcama)</button>
+                            <button type="button" data-tx-type="income" class="seg-btn">Gelir (Giriş)</button>
+                        </div>
+                    </div>
+
+                    <!-- İş Başlığı + Hızlı Ekle -->
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="txJobSelect" class="field-label">İş Başlığı *</label>
+                            <button type="button" id="btnToggleInlineJob" class="inline-link-btn">+ Yeni İş Adı</button>
+                        </div>
+                        <select id="txJobSelect" class="select" required></select>
+                        <div id="inlineNewJobBox" class="inline-job-box hidden">
+                            <div class="inline-job-row">
+                                <input type="text" id="inlineJobNameInput" class="input" placeholder="Yeni işin adını yazın...">
+                                <button type="button" id="btnSaveInlineJob" class="btn btn-dark btn-sm">Ekle</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txAmountInput" class="field-label">Tutar (₺) *</label>
+                                <span id="badge-txAmount" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <input type="text" inputmode="decimal" id="txAmountInput" class="input" required placeholder="Örn: 1250,50">
+                        </div>
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txDateInput" class="field-label">Tarih *</label>
+                                <span id="badge-txDate" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <input type="date" id="txDateInput" class="input" required>
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txCategorySelect" class="field-label">Kategori</label>
+                                <span id="badge-txCategory" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <select id="txCategorySelect" class="select"></select>
+                        </div>
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txPaymentSelect" class="field-label">Ödeme Şekli</label>
+                                <span id="badge-txPayment" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <select id="txPaymentSelect" class="select">
+                                <option value="Nakit">Nakit</option>
+                                <option value="Banka / Havale">Banka / Havale</option>
+                                <option value="Kredi Kartı">Kredi Kartı</option>
+                                <option value="Çek / Senet">Çek / Senet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txVendorInput" class="field-label">Firma / Usta</label>
+                                <span id="badge-txVendor" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <input type="text" id="txVendorInput" class="input" maxlength="80" placeholder="Örn: Kaya Nalbur">
+                        </div>
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label for="txReceiptNoInput" class="field-label">Fiş / Fatura No</label>
+                                <span id="badge-txReceiptNo" class="auto-badge hidden">Otomatik</span>
+                            </div>
+                            <input type="text" id="txReceiptNoInput" class="input" maxlength="40" placeholder="Örn: A-1042">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="txDescInput" class="field-label">Açıklama</label>
+                            <span id="badge-txDesc" class="auto-badge hidden">Otomatik</span>
+                        </div>
+                        <textarea id="txDescInput" class="textarea" maxlength="200" placeholder="Örn: 20 torba çimento ve el arabası tekeri"></textarea>
+                    </div>
+                </form>
+
+                <div class="modal-footer">
+                    <button type="submit" form="txForm" id="btnSaveTx" class="btn btn-amber btn-full">Kaydı Kaydet</button>
+                    <button type="button" id="btnDeleteTxInModal" class="btn btn-danger-soft btn-full hidden">Bu Kaydı Sil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 3: TAM EKRAN FİŞ GÖRÜNTÜLEYİCİ -->
+        <div id="receiptViewerModal" class="modal-overlay viewer hidden">
+            <div class="viewer-wrap">
+                <div class="viewer-head">
+                    <span id="viewerTitle" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Fiş / Fatura Görseli</span>
+                    <div style="display:flex;gap:8px;flex-shrink:0;">
+                        <button type="button" id="btnDownloadReceipt" class="btn btn-soft btn-sm">İndir</button>
+                        <button type="button" data-close="receiptViewerModal" class="btn btn-danger btn-sm">Kapat</button>
+                    </div>
+                </div>
+                <div class="viewer-img-area">
+                    <img id="viewerImage" src="" alt="Fiş görseli">
+                </div>
+                <div class="viewer-foot">
+                    <div id="viewerFooter"></div>
+                    <div id="viewerActionsRow" class="report-grid-2 hidden">
+                        <button type="button" id="btnEditFromViewer" class="btn btn-amber btn-sm">Kaydı Düzenle</button>
+                        <button type="button" id="btnDeleteFromViewer" class="btn btn-danger btn-sm">Kaydı Sil</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 4: ONAY PENCERESİ -->
+        <div id="confirmModal" class="modal-overlay confirm hidden">
+            <div class="modal-sheet confirm-box">
+                <div class="modal-body" style="gap:8px;">
+                    <h3 id="confirmTitle" class="modal-title">Onay</h3>
+                    <p id="confirmMessage" class="settings-text" style="font-size:13px;">Bu işlemi onaylıyor musunuz?</p>
+                </div>
+                <div class="modal-footer" style="flex-direction:row;">
+                    <button type="button" id="btnConfirmCancel" class="btn btn-outline" style="flex:1;">Vazgeç</button>
+                    <button type="button" id="btnConfirmOk" class="btn btn-danger" style="flex:1;">Sil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 5: AYARLAR, API ANAHTARI & KURULUM -->
+        <div id="settingsModal" class="modal-overlay hidden">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <div>
+                        <h3 class="modal-title">Ayarlar &amp; Kurulum</h3>
+                        <p class="modal-sub">Şantiye adı, telefon kurulumu ve fiş okuma</p>
+                    </div>
+                    <button type="button" data-close="settingsModal" class="modal-close" aria-label="Kapat">
+                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- 1. Şantiye Adı -->
+                    <div class="settings-card">
+                        <label for="settingSiteNameInput" class="settings-title">Şantiye / Kasa Adı</label>
+                        <div class="inline-job-row">
+                            <input type="text" id="settingSiteNameInput" class="input" maxlength="40" placeholder="Örn: Ankara Villa Şantiyesi">
+                            <button type="button" id="btnSaveSiteName" class="btn btn-dark btn-sm">Kaydet</button>
+                        </div>
+                        <p class="tiny-note">Üst başlıkta ve indirilen Excel dosya adında görünür.</p>
+                    </div>
+
+                    <!-- 2. Gemini API Anahtarı -->
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <p class="settings-title">Fiş Otomatik Okuma (API Anahtarı)</p>
+                            <span id="apiKeyStatusBadge" class="badge badge-gray">Girilmedi</span>
+                        </div>
+                        <p class="settings-text">
+                            Telefonunuzda fiş fotoğrafından otomatik bilgi okuma için ücretsiz <strong>Gemini API anahtarınızı</strong> girin. Anahtar yalnızca bu cihazda saklanır; yedek dosyasına eklenmez.
+                        </p>
+                        <div class="input-eye-wrap">
+                            <input type="password" id="settingApiKeyInput" class="input mono" autocomplete="off" spellcheck="false" placeholder="AIza...">
+                            <button type="button" id="btnToggleApiKeyVis" class="eye-btn" aria-label="Anahtarı göster veya gizle">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="grid-3">
+                            <button type="button" id="btnSaveApiKey" class="btn btn-amber btn-sm">Kaydet</button>
+                            <button type="button" id="btnTestApiKey" class="btn btn-outline btn-sm">Test Et</button>
+                            <button type="button" id="btnClearApiKey" class="btn btn-danger-soft btn-sm">Sil</button>
+                        </div>
+                        <div id="apiKeyTestResult" class="status-box hidden"></div>
+                        <p class="tiny-note">Anahtar alma: <strong>aistudio.google.com/apikey</strong> &rarr; Create API key</p>
+                    </div>
+
+                    <!-- 3. Telefona Kurulum (PWA) -->
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <p class="settings-title">Telefona Kurulum (Uygulama Modu)</p>
+                            <span id="pwaModeBadge" class="badge badge-amber">Tarayıcı</span>
+                        </div>
+                        <button type="button" id="btnModalInstallPwa" class="btn btn-sky btn-sm btn-full hidden">Uygulamayı Ana Ekrana Yükle</button>
+                        <div id="pwaInstructionsBox" class="pwa-steps"></div>
+
+                        <details class="pwa-details">
+                            <summary>Çevrimdışı &amp; Tam PWA Dosyalarını İndir (İsteğe Bağlı)</summary>
+                            <div class="pwa-details-body">
+                                <p class="tiny-note">GitHub Pages veya Tiiny Host ZIP klasörüne <strong>index.html</strong> ile birlikte bu 4 dosyayı eklerseniz internet olmadan da tek tıkla açılır.</p>
+                                <div class="report-grid-2">
+                                    <button type="button" id="btnDlManifest" class="btn btn-soft btn-sm">manifest.json</button>
+                                    <button type="button" id="btnDlSw" class="btn btn-soft btn-sm">sw.js</button>
+                                    <button type="button" id="btnDlIcon192" class="btn btn-soft btn-sm">icon-192.png</button>
+                                    <button type="button" id="btnDlIcon512" class="btn btn-soft btn-sm">icon-512.png</button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- 4. Cihaz Hafızası Koruması -->
+                    <div class="settings-card">
+                        <div class="settings-row">
+                            <p class="settings-title">Cihaz Hafızası Koruması</p>
+                            <span id="persistStorageBadge" class="badge badge-gray">Kontrol ediliyor</span>
+                        </div>
+                        <p class="settings-text">Telefon hafızası dolduğunda tarayıcının kayıtlarınızı silmemesi için kalıcı depolama izni isteyebilirsiniz.</p>
+                        <button type="button" id="btnRequestPersist" class="btn btn-outline btn-sm btn-full hidden">Depolama Korumasını Etkinleştir</button>
+                        <div class="report-grid-2">
+                            <button type="button" id="btnSettingsBackup" class="btn btn-dark btn-sm">JSON Yedek Al</button>
+                            <button type="button" id="btnSettingsClearAll" class="btn btn-danger-soft btn-sm">Tümünü Temizle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST BİLDİRİMLERİ -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script>
+        'use strict';
+
+        /* =====================================================================
+         * SABİTLER VE DURUM (STATE)
+         * ===================================================================== */
+        const STORAGE_KEY = 'santiye_kasasi_data_v2';
+        const SETTINGS_KEY = 'santiye_kasasi_settings_v1';
+        const DB_NAME = 'SantiyeKasasiReceiptDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'receipts';
+
+        const MONTH_NAMES = [
+            'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+            'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+        ];
+
+        const JOB_COLORS = [
+            '#f59e0b', '#0284c7', '#059669', '#e11d48',
+            '#7c3aed', '#ea580c', '#0d9488', '#475569'
+        ];
+
+        const EXPENSE_CATEGORIES = [
+            'Malzeme', 'İşçilik / Yevmiye', 'Taşeron Ödemesi', 'Nakliye / Hafriyat',
+            'İş Makinesi / Ekipman', 'Yakıt', 'Yemek / İaşe', 'Elektrik / Su / Genel',
+            'Resmi Harç / İzin', 'Diğer Gider'
+        ];
+
+        const INCOME_CATEGORIES = [
+            'Kasa Avansı', 'Hakediş Ödemesi', 'İşveren Ödemesi', 'İade / Düzeltme', 'Diğer Gelir'
+        ];
+
+        const STATUS_LABELS = {
+            active: 'Aktif',
+            paused: 'Beklemede',
+            completed: 'Tamamlandı'
+        };
+
+        const nowDate = new Date();
+        const state = {
+            activeTab: 'jobs',
+            selectedYear: nowDate.getFullYear(),
+            selectedMonth: nowDate.getMonth(),
+            jobs: [],
+            transactions: [],
+            isDemoData: false,
+            filterType: 'all',
+            filterJobId: 'all',
+            searchQuery: '',
+            selectedJobColor: JOB_COLORS[0],
+            txType: 'expense',
+            txModalSessionId: 0,
+            txReceipt: {
+                hasExisting: false,
+                existingLoaded: false,
+                removed: false,
+                pendingDataUrl: null,
+                pendingFileName: '',
+                displayUrl: null
+            },
+            viewedReceiptDataUrl: null,
+            viewedReceiptFileName: 'fis_fatura.jpg',
+            viewedReceiptTxId: null,
+            confirmCallback: null,
+            settings: {
+                siteName: '',
+                apiKey: ''
+            },
+            deferredInstallPrompt: null
+        };
+
+        /* =====================================================================
+         * GENEL YARDIMCILAR
+         * ===================================================================== */
+        function genId(prefix) {
+            return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatCurrency(amount) {
+            const num = Number(amount) || 0;
+            try {
+                return `${new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)} ₺`;
+            } catch (err) {
+                return `${num.toFixed(2)} ₺`;
+            }
+        }
+
+        function parseAmount(raw) {
+            if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+            let s = String(raw ?? '').trim().replace(/\s+/g, '').replace(/₺|TL/gi, '');
+            if (!s) return NaN;
+            const hasComma = s.includes(',');
+            const hasDot = s.includes('.');
+            if (hasComma && hasDot) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+            } else if (hasComma) {
+                s = s.replace(',', '.');
+            } else if (hasDot && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+                s = s.replace(/\./g, '');
+            }
+            const num = parseFloat(s);
+            return Number.isFinite(num) ? num : NaN;
+        }
+
+        function toIsoDate(year, monthIndex, day) {
+            const mm = String(monthIndex + 1).padStart(2, '0');
+            const dd = String(day).padStart(2, '0');
+            return `${year}-${mm}-${dd}`;
+        }
+
+        function formatDateTR(iso) {
+            if (!iso || typeof iso !== 'string') return '-';
+            const parts = iso.split('-');
+            if (parts.length !== 3) return iso;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function getDefaultTxDate() {
+            const today = new Date();
+            if (today.getFullYear() === state.selectedYear && today.getMonth() === state.selectedMonth) {
+                return toIsoDate(today.getFullYear(), today.getMonth(), today.getDate());
+            }
+            const maxDay = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+            return toIsoDate(state.selectedYear, state.selectedMonth, Math.min(today.getDate(), maxDay));
+        }
+
+        function isInSelectedMonth(isoDate) {
+            if (!isoDate || typeof isoDate !== 'string') return false;
+            const target = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}`;
+            return isoDate.startsWith(target);
+        }
+
+        function getSelectedMonthTag() {
+            return `${state.selectedYear}_${String(state.selectedMonth + 1).padStart(2, '0')}`;
+        }
+
+        function getJobById(id) {
+            return state.jobs.find(j => j.id === id) || null;
+        }
+
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toastContainer');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.textContent = message;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 260);
+            }, 2800);
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        async function fetchWithBackoff(url, options, retries = 2) {
+            let lastErr = null;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) {
+                        const err = new Error(`HTTP ${res.status}`);
+                        err.status = res.status;
+                        throw err;
+                    }
+                    return res;
+                } catch (err) {
+                    lastErr = err;
+                    if (err && err.status && err.status >= 400 && err.status < 500 && err.status !== 429) {
+                        throw err;
+                    }
+                    if (attempt < retries) {
+                        await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+                    }
+                }
+            }
+            throw lastErr || new Error('Bağlantı hatası');
+        }
+
+        /* =====================================================================
+         * ÖRNEK VERİLER VE LOCALSTORAGE
+         * ===================================================================== */
+        function createDemoData() {
+            const y = nowDate.getFullYear();
+            const m = nowDate.getMonth();
+            const maxD = new Date(y, m + 1, 0).getDate();
+            const day = (d) => toIsoDate(y, m, Math.min(d, maxD));
+
+            const j1 = 'job_demo_1';
+            const j2 = 'job_demo_2';
+            const j3 = 'job_demo_3';
+
+            return {
+                isDemoData: true,
+                jobs: [
+                    { id: j1, name: 'A Blok Kaba İnşaat', budget: 250000, color: '#f59e0b', status: 'active', note: 'Zemin ve 1. kat betonarme' },
+                    { id: j2, name: 'B Blok Elektrik & Tesisat', budget: 120000, color: '#0284c7', status: 'active', note: 'Altyapı ve borulama' },
+                    { id: j3, name: 'Şantiye Genel Giderleri', budget: 45000, color: '#059669', status: 'active', note: 'İaşe, nakliye ve ekipman' }
+                ],
+                transactions: [
+                    { id: 'tx_demo_1', jobId: j1, type: 'income', amount: 150000, date: day(1), category: 'Kasa Avansı', paymentMethod: 'Banka / Havale', vendor: 'Merkez Ofis', receiptNo: 'AV-2026-01', description: 'Aylık şantiye kasa avansı', hasReceipt: false, receiptFileName: '' },
+                    { id: 'tx_demo_2', jobId: j1, type: 'expense', amount: 48500, date: day(3), category: 'Malzeme', paymentMethod: 'Banka / Havale', vendor: 'Anadolu Beton A.Ş.', receiptNo: 'FT-88412', description: 'C30 hazır beton dökümü', hasReceipt: false, receiptFileName: '' },
+                    { id: 'tx_demo_3', jobId: j1, type: 'expense', amount: 16200, date: day(5), category: 'İşçilik / Yevmiye', paymentMethod: 'Nakit', vendor: 'Mehmet Usta Ekibi', receiptNo: '', description: 'Kalıp ve demir işçilik haftalığı', hasReceipt: false, receiptFileName: '' },
+                    { id: 'tx_demo_4', jobId: j2, type: 'expense', amount: 11850, date: day(7), category: 'Malzeme', paymentMethod: 'Kredi Kartı', vendor: 'Kaya Elektrik Nalbur', receiptNo: 'FS-1042', description: 'Spiral boru, buat ve kablolar', hasReceipt: false, receiptFileName: '' },
+                    { id: 'tx_demo_5', jobId: j3, type: 'expense', amount: 3450, date: day(9), category: 'Yemek / İaşe', paymentMethod: 'Nakit', vendor: 'Bereket Lokantası', receiptNo: 'FS-221', description: 'Haftalık şantiye yemek gideri', hasReceipt: false, receiptFileName: '' },
+                    { id: 'tx_demo_6', jobId: j3, type: 'expense', amount: 2800, date: day(10), category: 'Yakıt', paymentMethod: 'Kredi Kartı', vendor: 'Opet İstasyonu', receiptNo: 'YK-4509', description: 'Jeneratör ve pickup mazot', hasReceipt: false, receiptFileName: '' }
+                ]
+            };
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    jobs: state.jobs,
+                    transactions: state.transactions,
+                    isDemoData: state.isDemoData
+                }));
+            } catch (err) {
+                showToast('Veriler kaydedilemedi. Telefon hafızasını kontrol edin.', 'error');
+            }
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.jobs) && Array.isArray(parsed.transactions)) {
+                        state.jobs = parsed.jobs;
+                        state.transactions = parsed.transactions;
+                        state.isDemoData = Boolean(parsed.isDemoData);
+                        return;
+                    }
+                }
+            } catch (err) {
+                // Örnek veriye düş
+            }
+            const demo = createDemoData();
+            state.jobs = demo.jobs;
+            state.transactions = demo.transactions;
+            state.isDemoData = demo.isDemoData;
+            saveData();
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.settings.siteName = typeof parsed.siteName === 'string' ? parsed.siteName : '';
+                        state.settings.apiKey = typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
+                    }
+                }
+            } catch (err) {
+                // Varsayılan ayarlar
+            }
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+            } catch (err) {
+                showToast('Ayarlar kaydedilemedi.', 'error');
+            }
+        }
+
+        function getStoredApiKey() {
+            return (state.settings && typeof state.settings.apiKey === 'string')
+                ? state.settings.apiKey.trim()
+                : '';
+        }
+
+        /* =====================================================================
+         * INDEXEDDB — FİŞ FOTOĞRAFI DEPOLAMA (GÜVENLİ SARMALAYICI)
+         * ===================================================================== */
+        function openReceiptDb() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error('IndexedDB desteklenmiyor'));
+                    return;
+                }
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = () => reject(req.error || new Error('Veritabanı açılamadı'));
+            });
+        }
+
+        async function saveReceiptToDb(txId, dataUrl, fileName) {
+            try {
+                const db = await openReceiptDb();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).put({ id: txId, dataUrl, fileName: fileName || 'fis.jpg', savedAt: Date.now() });
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (err) {
+                showToast('Fiş görseli cihaz hafızasına kaydedilemedi.', 'error');
+                return false;
+            }
+        }
+
+        async function getReceiptFromDb(txId) {
+            try {
+                const db = await openReceiptDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get(txId);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                return null;
+            }
+        }
+
+        async function deleteReceiptFromDb(txId) {
+            try {
+                const db = await openReceiptDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).delete(txId);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function clearAllReceiptsDb() {
+            try {
+                const db = await openReceiptDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).clear();
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function getAllReceiptsFromDb() {
+            try {
+                const db = await openReceiptDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).getAll();
+                    req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+                    req.onerror = () => resolve([]);
+                });
+            } catch (err) {
+                return [];
+            }
+        }
+
+        /* =====================================================================
+         * PWA İKON, MANIFEST VE ÇEVRİMDIŞI YARDIMCILARI
+         * ===================================================================== */
+        function isStandaloneMode() {
+            return Boolean(
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                window.navigator.standalone === true
+            );
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function renderAppIconCanvas(size = 192) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const s = size / 100;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#f59e0b';
+            drawRoundedRect(ctx, 13 * s, 13 * s, 74 * s, 74 * s, 18 * s);
+            ctx.fill();
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 6.2 * s;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.arc(50 * s, 58 * s, 23 * s, Math.PI, 0, false);
+            ctx.stroke();
+
+            ctx.beginPath();
+            drawRoundedRect(ctx, 21 * s, 58 * s, 58 * s, 13 * s, 5 * s);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(50 * s, 35 * s);
+            ctx.lineTo(50 * s, 58 * s);
+            ctx.moveTo(38 * s, 39 * s);
+            ctx.lineTo(38 * s, 58 * s);
+            ctx.moveTo(62 * s, 39 * s);
+            ctx.lineTo(62 * s, 58 * s);
+            ctx.stroke();
+
+            return canvas;
+        }
+
+        function getManifestObject(icon192Src, icon512Src, startUrl) {
+            const appName = state.settings.siteName ? `${state.settings.siteName} - Şantiye Kasası` : 'Şantiye Kasası Mobil';
+            const shortName = state.settings.siteName ? state.settings.siteName.slice(0, 14) : 'Şantiye Kasası';
+            return {
+                name: appName,
+                short_name: shortName,
+                description: 'Şantiye harcamaları, fiş tarama ve aylık Excel döküm uygulaması',
+                lang: 'tr',
+                start_url: startUrl,
+                scope: startUrl.endsWith('.html') ? startUrl.slice(0, startUrl.lastIndexOf('/') + 1) : './',
+                display: 'standalone',
+                orientation: 'portrait',
+                theme_color: '#0f172a',
+                background_color: '#0f172a',
+                icons: [
+                    { src: icon192Src, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: icon512Src, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+        }
+
+        function buildServiceWorkerCode() {
+            return [
+                "const CACHE_NAME = 'santiye-kasasi-v2';",
+                "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];",
+                "",
+                "self.addEventListener('install', (event) => {",
+                "  self.skipWaiting();",
+                "  event.waitUntil(",
+                "    caches.open(CACHE_NAME).then((cache) =>",
+                "      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))",
+                "    )",
+                "  );",
+                "});",
+                "",
+                "self.addEventListener('activate', (event) => {",
+                "  event.waitUntil(",
+                "    caches.keys().then((keys) =>",
+                "      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))",
+                "    ).then(() => self.clients.claim())",
+                "  );",
+                "});",
+                "",
+                "self.addEventListener('fetch', (event) => {",
+                "  const req = event.request;",
+                "  if (req.method !== 'GET') return;",
+                "  const url = new URL(req.url);",
+                "  if (url.hostname.includes('generativelanguage.googleapis.com')) return;",
+                "",
+                "  if (req.mode === 'navigate') {",
+                "    event.respondWith(",
+                "      fetch(req).then((res) => {",
+                "        const copy = res.clone();",
+                "        caches.open(CACHE_NAME).then((c) => c.put(req, copy));",
+                "        return res;",
+                "      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))",
+                "    );",
+                "    return;",
+                "  }",
+                "",
+                "  event.respondWith(",
+                "    caches.match(req).then((cached) => {",
+                "      const networkFetch = fetch(req).then((res) => {",
+                "        if (res && (res.status === 200 || res.type === 'opaque')) {",
+                "          const copy = res.clone();",
+                "          caches.open(CACHE_NAME).then((c) => c.put(req, copy));",
+                "        }",
+                "        return res;",
+                "      }).catch(() => cached);",
+                "      return cached || networkFetch;",
+                "    })",
+                "  );",
+                "});"
+            ].join('\n');
+        }
+
+        function attachBlobManifest(icon192Url, icon512Url) {
+            try {
+                const startUrl = window.location.href.split('#')[0];
+                const manifest = getManifestObject(icon192Url, icon512Url, startUrl);
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const blobUrl = URL.createObjectURL(blob);
+                let link = document.getElementById('dynamicManifestLink');
+                if (!link) {
+                    link = document.createElement('link');
+                    link.id = 'dynamicManifestLink';
+                    link.rel = 'manifest';
+                    document.head.appendChild(link);
+                }
+                link.href = blobUrl;
+            } catch (err) {
+                // Sessiz geç
+            }
+        }
+
+        async function initPwaAssets() {
+            try {
+                const icon180Url = renderAppIconCanvas(180).toDataURL('image/png');
+                let appleLink = document.getElementById('appleTouchIcon');
+                if (!appleLink) {
+                    appleLink = document.createElement('link');
+                    appleLink.id = 'appleTouchIcon';
+                    appleLink.rel = 'apple-touch-icon';
+                    appleLink.setAttribute('sizes', '180x180');
+                    document.head.appendChild(appleLink);
+                }
+                appleLink.href = icon180Url;
+
+                const icon192Url = renderAppIconCanvas(192).toDataURL('image/png');
+                const icon512Url = renderAppIconCanvas(512).toDataURL('image/png');
+
+                const isWebOrigin = /^https?:$/.test(window.location.protocol)
+                    && !window.location.href.includes('usercontent')
+                    && !window.location.href.startsWith('about:');
+
+                if (isWebOrigin && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                    let hasExternalManifest = false;
+                    try {
+                        const mRes = await fetch('./manifest.json', { method: 'HEAD' });
+                        if (mRes.ok) {
+                            hasExternalManifest = true;
+                            const mLink = document.createElement('link');
+                            mLink.rel = 'manifest';
+                            mLink.href = './manifest.json';
+                            document.head.appendChild(mLink);
+                        }
+                    } catch (e) { /* Yoksay */ }
+
+                    if (!hasExternalManifest) {
+                        attachBlobManifest(icon192Url, icon512Url);
+                    }
+
+                    if ('serviceWorker' in navigator) {
+                        try {
+                            const swRes = await fetch('./sw.js', { method: 'HEAD' });
+                            if (swRes.ok) {
+                                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                            }
+                        } catch (e) { /* Yoksay */ }
+                    }
+                } else {
+                    attachBlobManifest(icon192Url, icon512Url);
+                }
+            } catch (err) {
+                // Yoksay
+            }
+        }
+
+        function downloadIconPng(size, filename) {
+            const canvas = renderAppIconCanvas(size);
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                downloadBlob(blob, filename);
+                showToast(`${filename} indirildi.`);
+            }, 'image/png');
+        }
+
+        function updateOnlineStatus() {
+            const banner = document.getElementById('offlineBanner');
+            if (banner) banner.classList.toggle('hidden', navigator.onLine !== false);
+        }
+
+        async function refreshPersistStorageUI() {
+            const badge = document.getElementById('persistStorageBadge');
+            const btn = document.getElementById('btnRequestPersist');
+            if (!badge || !btn) return;
+            if (!navigator.storage || typeof navigator.storage.persisted !== 'function') {
+                badge.textContent = 'Desteklenmiyor';
+                badge.className = 'badge badge-gray';
+                btn.classList.add('hidden');
+                return;
+            }
+            try {
+                const persisted = await navigator.storage.persisted();
+                if (persisted) {
+                    badge.textContent = 'Korumalı ✓';
+                    badge.className = 'badge badge-green';
+                    btn.classList.add('hidden');
+                } else {
+                    badge.textContent = 'Standart';
+                    badge.className = 'badge badge-amber';
+                    btn.classList.remove('hidden');
+                }
+            } catch (err) {
+                badge.textContent = 'Standart';
+                btn.classList.add('hidden');
+            }
+        }
+
+        async function requestPersistentStorage(silent = false) {
+            if (!navigator.storage || typeof navigator.storage.persist !== 'function') return;
+            try {
+                const granted = await navigator.storage.persist();
+                await refreshPersistStorageUI();
+                if (!silent) {
+                    showToast(
+                        granted ? 'Depolama koruması etkinleştirildi!' : 'Tarayıcı ek koruma vermedi; düzenli yedek almanız önerilir.',
+                        granted ? 'success' : 'info'
+                    );
+                }
+            } catch (err) {
+                if (!silent) showToast('Depolama izni alınamadı.', 'error');
+            }
+        }
+
+        function updateSettingsIndicator() {
+            const dot = document.getElementById('settingsIndicatorDot');
+            if (!dot) return;
+            const hasKey = Boolean(getStoredApiKey());
+            const canInstall = Boolean(state.deferredInstallPrompt) && !isStandaloneMode();
+            if (canInstall) {
+                dot.className = 'indicator-dot sky';
+            } else if (hasKey) {
+                dot.className = 'indicator-dot';
+            } else {
+                dot.className = 'indicator-dot hidden';
+            }
+        }
+
+        /* =====================================================================
+         * MODAL VE ONAY PENCERESİ YÖNETİMİ
+         * ===================================================================== */
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            if (id === 'txModal') {
+                state.txModalSessionId += 1;
+            }
+            const anyOpen = ['jobModal', 'txModal', 'confirmModal', 'receiptViewerModal', 'settingsModal'].some(mid => {
+                const m = document.getElementById(mid);
+                return m && !m.classList.contains('hidden');
+            });
+            if (!anyOpen) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        function openConfirmModal(title, message, confirmLabel, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('btnConfirmOk').textContent = confirmLabel || 'Onayla';
+            state.confirmCallback = onConfirm;
+            openModal('confirmModal');
+        }
+
+        function closeConfirmModal() {
+            state.confirmCallback = null;
+            closeModal('confirmModal');
+        }
+
+        /* =====================================================================
+         * RENDERING — BAŞLIK, İŞLER, KAYITLAR, RAPOR
+         * ===================================================================== */
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ['jobs', 'transactions', 'report'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderHeaderAndStats() {
+            const titleEl = document.getElementById('headerTitle');
+            titleEl.textContent = state.settings.siteName ? state.settings.siteName : 'Şantiye Kasası';
+
+            document.getElementById('selectedMonthLabel').textContent = `${MONTH_NAMES[state.selectedMonth]} ${state.selectedYear}`;
+            const isCurrentMonth = (
+                state.selectedYear === nowDate.getFullYear() &&
+                state.selectedMonth === nowDate.getMonth()
+            );
+            document.getElementById('btnThisMonth').classList.toggle('hidden', isCurrentMonth);
+
+            const monthTx = state.transactions.filter(t => isInSelectedMonth(t.date));
+            let inc = 0;
+            let exp = 0;
+            monthTx.forEach(t => {
+                if (t.type === 'income') inc += Number(t.amount) || 0;
+                else exp += Number(t.amount) || 0;
+            });
+            const net = inc - exp;
+
+            document.getElementById('kpiIncome').textContent = formatCurrency(inc);
+            document.getElementById('kpiExpense').textContent = formatCurrency(exp);
+            const netEl = document.getElementById('kpiNet');
+            netEl.textContent = formatCurrency(net);
+            netEl.className = `kpi-val ${net >= 0 ? 'net-pos' : 'net-neg'}`;
+
+            document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemoData);
+            document.getElementById('txMonthHint').textContent = `${MONTH_NAMES[state.selectedMonth]} ${state.selectedYear} kayıtları`;
+        }
+
+        function populateJobSelects() {
+            const filterSel = document.getElementById('filterJobSelect');
+            const exportSel = document.getElementById('exportJobSelect');
+            const txSel = document.getElementById('txJobSelect');
+
+            const prevFilter = state.filterJobId;
+            const prevExport = exportSel.value || 'all';
+            const prevTx = txSel.value || '';
+
+            const optionsHtml = state.jobs.map(j =>
+                `<option value="${escapeHtml(j.id)}">${escapeHtml(j.name)}</option>`
+            ).join('');
+
+            filterSel.innerHTML = `<option value="all">Tüm İş Başlıkları</option>${optionsHtml}`;
+            filterSel.value = state.jobs.some(j => j.id === prevFilter) ? prevFilter : 'all';
+            state.filterJobId = filterSel.value;
+
+            exportSel.innerHTML = `<option value="all">Tüm İşler</option>${optionsHtml}`;
+            exportSel.value = state.jobs.some(j => j.id === prevExport) ? prevExport : 'all';
+
+            if (state.jobs.length > 0) {
+                txSel.innerHTML = optionsHtml;
+                txSel.value = state.jobs.some(j => j.id === prevTx) ? prevTx : state.jobs[0].id;
+            } else {
+                txSel.innerHTML = '<option value="">Önce bir iş başlığı oluşturun</option>';
+            }
+        }
+
+        function renderJobCards() {
+            const container = document.getElementById('jobsList');
+            if (state.jobs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p class="empty-title">Henüz iş başlığı yok</p>
+                        <p class="empty-sub">Önce yaptığınız işin adını oluşturun (ör. A Blok Kaba İnşaat), sonra harcamalarınızı altına kaydedin.</p>
+                        <button type="button" class="btn btn-amber btn-sm" data-action="new-job">+ İlk İş Adını Oluştur</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.jobs.map(job => {
+                const monthTx = state.transactions.filter(t => t.jobId === job.id && isInSelectedMonth(t.date));
+                let mInc = 0, mExp = 0;
+                monthTx.forEach(t => {
+                    if (t.type === 'income') mInc += Number(t.amount) || 0;
+                    else mExp += Number(t.amount) || 0;
+                });
+                const mNet = mInc - mExp;
+
+                const totalExp = state.transactions
+                    .filter(t => t.jobId === job.id && t.type === 'expense')
+                    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+                const budget = Number(job.budget) || 0;
+                let budgetHtml = '';
+                if (budget > 0) {
+                    const pct = Math.round((totalExp / budget) * 100);
+                    const width = Math.min(pct, 100);
+                    const over = pct > 100;
+                    budgetHtml = `
+                        <div class="budget-wrap">
+                            <div class="budget-meta">
+                                <span>Toplam Harcama / Bütçe</span>
+                                <span class="${over ? 'over' : ''}">${formatCurrency(totalExp)} / ${formatCurrency(budget)} (%${pct})</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:${width}%;background:${over ? '#e11d48' : escapeHtml(job.color)};"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const statusClass = job.status === 'completed'
+                    ? 'status-completed'
+                    : (job.status === 'paused' ? 'status-paused' : 'status-active');
+
+                return `
+                    <article class="job-card">
+                        <div class="job-card-bar" style="background:${escapeHtml(job.color)};"></div>
+                        <div class="job-card-body">
+                            <div class="job-head">
+                                <div style="min-width:0;flex:1;">
+                                    <div class="job-title-wrap">
+                                        <span class="job-dot" style="background:${escapeHtml(job.color)};"></span>
+                                        <h3 class="job-name">${escapeHtml(job.name)}</h3>
+                                    </div>
+                                    ${job.note ? `<p class="job-note">${escapeHtml(job.note)}</p>` : ''}
+                                </div>
+                                <span class="status-pill ${statusClass}">${escapeHtml(STATUS_LABELS[job.status] || 'Aktif')}</span>
+                            </div>
+
+                            <div class="job-metrics">
+                                <div>
+                                    <p class="metric-label">Ay Giriş</p>
+                                    <p class="metric-val text-income">${formatCurrency(mInc)}</p>
+                                </div>
+                                <div>
+                                    <p class="metric-label">Ay Gider</p>
+                                    <p class="metric-val text-expense">${formatCurrency(mExp)}</p>
+                                </div>
+                                <div>
+                                    <p class="metric-label">Ay Net</p>
+                                    <p class="metric-val" style="color:${mNet >= 0 ? '#0f172a' : '#e11d48'};">${formatCurrency(mNet)}</p>
+                                </div>
+                            </div>
+
+                            ${budgetHtml}
+
+                            <div class="card-actions">
+                                <button type="button" class="action-btn primary" data-action="add-tx-job" data-job-id="${escapeHtml(job.id)}">+ Kayıt</button>
+                                <button type="button" class="action-btn" data-action="filter-job" data-job-id="${escapeHtml(job.id)}">Hareketler (${monthTx.length})</button>
+                                <button type="button" class="action-btn edit" data-action="edit-job" data-job-id="${escapeHtml(job.id)}">Düzenle</button>
+                                <button type="button" class="action-btn del" data-action="delete-job" data-job-id="${escapeHtml(job.id)}">Sil</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function buildTxCardHtml(tx) {
+            const job = getJobById(tx.jobId);
+            const jobName = job ? job.name : 'Silinmiş İş';
+            const jobColor = job ? job.color : '#94a3b8';
+            const isIncome = tx.type === 'income';
+            const metaParts = [];
+            if (tx.category) metaParts.push(`<span>${escapeHtml(tx.category)}</span>`);
+            if (tx.paymentMethod) metaParts.push(`<span>• ${escapeHtml(tx.paymentMethod)}</span>`);
+            if (tx.vendor) metaParts.push(`<span>• ${escapeHtml(tx.vendor)}</span>`);
+            if (tx.receiptNo) metaParts.push(`<span>• No: ${escapeHtml(tx.receiptNo)}</span>`);
+
+            const title = tx.description || tx.vendor || tx.category || (isIncome ? 'Kasa Girişi' : 'Harcama');
+
+            return `
+                <article class="tx-card">
+                    <div class="tx-top">
+                        <div class="tx-left">
+                            <div class="tx-badges">
+                                <span class="job-chip"><span class="job-chip-dot" style="background:${escapeHtml(jobColor)};"></span>${escapeHtml(jobName)}</span>
+                                <span class="tx-type-badge ${isIncome ? 'tx-type-income' : 'tx-type-expense'}">${isIncome ? 'Gelir' : 'Gider'}</span>
+                            </div>
+                            <p class="tx-desc">${escapeHtml(title)}</p>
+                            <div class="tx-meta">${metaParts.join('')}</div>
+                        </div>
+                        <div class="tx-right">
+                            <p class="tx-amount ${isIncome ? 'text-income' : 'text-expense'}">${isIncome ? '+' : '-'}${formatCurrency(tx.amount)}</p>
+                            <p class="tx-date">${formatDateTR(tx.date)}</p>
+                        </div>
+                    </div>
+                    <div class="tx-actions">
+                        ${tx.hasReceipt ? `<button type="button" class="action-btn receipt" data-action="view-receipt" data-tx-id="${escapeHtml(tx.id)}">Fiş</button>` : ''}
+                        <button type="button" class="action-btn edit" data-action="edit-tx" data-tx-id="${escapeHtml(tx.id)}">Düzenle</button>
+                        <button type="button" class="action-btn del" data-action="delete-tx" data-tx-id="${escapeHtml(tx.id)}">Sil</button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function sortTransactionsDesc(list) {
+            return [...list].sort((a, b) => {
+                if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
+                return (b.id || '').localeCompare(a.id || '');
+            });
+        }
+
+        function renderRecentTx() {
+            const container = document.getElementById('recentTxList');
+            const list = sortTransactionsDesc(state.transactions.filter(t => isInSelectedMonth(t.date))).slice(0, 5);
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p class="empty-title">Bu ay henüz kayıt yok</p>
+                        <p class="empty-sub">Ortadaki <strong>+</strong> butonuna dokunarak ilk harcama veya avans kaydınızı ekleyin.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = list.map(buildTxCardHtml).join('');
+        }
+
+        function renderTransactionsList() {
+            const q = state.searchQuery.trim().toLowerCase();
+            const list = sortTransactionsDesc(state.transactions.filter(t => {
+                if (!isInSelectedMonth(t.date)) return false;
+                if (state.filterJobId !== 'all' && t.jobId !== state.filterJobId) return false;
+                if (state.filterType === 'expense' && t.type !== 'expense') return false;
+                if (state.filterType === 'income' && t.type !== 'income') return false;
+                if (state.filterType === 'receipt' && !t.hasReceipt) return false;
+                if (q) {
+                    const jobName = getJobById(t.jobId)?.name || '';
+                    const hay = `${t.description || ''} ${t.vendor || ''} ${t.category || ''} ${t.receiptNo || ''} ${t.paymentMethod || ''} ${jobName}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            }));
+
+            let inc = 0, exp = 0;
+            list.forEach(t => {
+                if (t.type === 'income') inc += Number(t.amount) || 0;
+                else exp += Number(t.amount) || 0;
+            });
+
+            document.getElementById('filterCount').textContent = String(list.length);
+            document.getElementById('filterExpense').textContent = formatCurrency(exp);
+            document.getElementById('filterIncome').textContent = formatCurrency(inc);
+
+            const container = document.getElementById('txList');
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p class="empty-title">Kayıt bulunamadı</p>
+                        <p class="empty-sub">Arama veya filtre ölçütlerini değiştirebilir ya da yeni kayıt ekleyebilirsiniz.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = list.map(buildTxCardHtml).join('');
+        }
+
+        function renderReport() {
+            const monthTx = state.transactions.filter(t => isInSelectedMonth(t.date));
+            const jobBox = document.getElementById('reportJobsBreakdown');
+
+            if (state.jobs.length === 0) {
+                jobBox.innerHTML = `<p class="settings-text">Henüz iş başlığı bulunmuyor.</p>`;
+            } else {
+                jobBox.innerHTML = state.jobs.map(j => {
+                    const txs = monthTx.filter(t => t.jobId === j.id);
+                    const inc = txs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                    const exp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                    return `
+                        <div class="report-row">
+                            <div style="min-width:0;flex:1;">
+                                <div class="job-title-wrap">
+                                    <span class="job-dot" style="background:${escapeHtml(j.color)};width:10px;height:10px;"></span>
+                                    <span style="font-size:13px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(j.name)}</span>
+                                </div>
+                                <p class="tiny-note" style="margin-top:2px;">${txs.length} kayıt • Giriş: ${formatCurrency(inc)}</p>
+                            </div>
+                            <div style="text-align:right;flex-shrink:0;">
+                                <p class="metric-val text-expense">${formatCurrency(exp)}</p>
+                                <p class="tiny-note">Net: ${formatCurrency(inc - exp)}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const catBox = document.getElementById('reportCategoryBreakdown');
+            const expTx = monthTx.filter(t => t.type === 'expense');
+            const totalExp = expTx.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            if (totalExp <= 0) {
+                catBox.innerHTML = `<p class="settings-text">Bu ay henüz gider kaydı bulunmuyor.</p>`;
+                return;
+            }
+            const map = {};
+            expTx.forEach(t => {
+                const c = t.category || 'Diğer Gider';
+                map[c] = (map[c] || 0) + (Number(t.amount) || 0);
+            });
+            const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+            catBox.innerHTML = entries.map(([cat, sum]) => {
+                const pct = Math.round((sum / totalExp) * 100);
+                return `
+                    <div style="margin-bottom:10px;">
+                        <div class="budget-meta">
+                            <span>${escapeHtml(cat)}</span>
+                            <span>${formatCurrency(sum)} (%${pct})</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${pct}%;background:#0f172a;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            renderHeaderAndStats();
+            populateJobSelects();
+            renderJobCards();
+            renderRecentTx();
+            renderTransactionsList();
+            renderReport();
+            updateSettingsIndicator();
+        }
+
+        /* =====================================================================
+         * İŞ BAŞLIĞI (JOB) İŞLEMLERİ
+         * ===================================================================== */
+        function renderColorPicker() {
+            const box = document.getElementById('jobColorPicker');
+            box.innerHTML = JOB_COLORS.map(c => `
+                <button type="button" class="color-swatch ${c === state.selectedJobColor ? 'selected' : ''}"
+                    data-color="${c}" style="background:${c};" aria-label="Renk ${c}"></button>
+            `).join('');
+        }
+
+        function openJobModal(jobId = null) {
+            const isEdit = Boolean(jobId);
+            const job = isEdit ? getJobById(jobId) : null;
+
+            document.getElementById('jobModalTitle').textContent = isEdit ? 'İş Başlığını Düzenle' : 'Yeni İş Başlığı';
+            document.getElementById('jobIdInput').value = job ? job.id : '';
+            document.getElementById('jobNameInput').value = job ? job.name : '';
+            document.getElementById('jobBudgetInput').value = job && Number(job.budget) > 0 ? String(job.budget) : '';
+            document.getElementById('jobStatusInput').value = job ? (job.status || 'active') : 'active';
+            document.getElementById('jobNoteInput').value = job ? (job.note || '') : '';
+            state.selectedJobColor = job ? (job.color || JOB_COLORS[0]) : JOB_COLORS[state.jobs.length % JOB_COLORS.length];
+
+            document.getElementById('btnDeleteJobInModal').classList.toggle('hidden', !isEdit);
+            renderColorPicker();
+            openModal('jobModal');
+        }
+
+        function saveJobForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('jobIdInput').value.trim();
+            const name = document.getElementById('jobNameInput').value.trim();
+            if (!name) {
+                showToast('Lütfen işin adını girin.', 'error');
+                return;
+            }
+            const budgetRaw = document.getElementById('jobBudgetInput').value.trim();
+            const budgetParsed = budgetRaw ? parseAmount(budgetRaw) : 0;
+            const budget = Number.isFinite(budgetParsed) && budgetParsed > 0 ? budgetParsed : 0;
+            const status = document.getElementById('jobStatusInput').value || 'active';
+            const note = document.getElementById('jobNoteInput').value.trim();
+
+            if (id) {
+                const job = getJobById(id);
+                if (job) {
+                    job.name = name;
+                    job.budget = budget;
+                    job.status = status;
+                    job.color = state.selectedJobColor;
+                    job.note = note;
+                    showToast('İş başlığı güncellendi.');
+                }
+            } else {
+                state.jobs.push({
+                    id: genId('job'),
+                    name,
+                    budget,
+                    status,
+                    color: state.selectedJobColor,
+                    note
+                });
+                showToast('Yeni iş başlığı eklendi.');
+            }
+            saveData();
+            closeModal('jobModal');
+            renderAll();
+        }
+
+        function confirmDeleteJob(jobId) {
+            const job = getJobById(jobId);
+            if (!job) return;
+            const count = state.transactions.filter(t => t.jobId === jobId).length;
+            const msg = count > 0
+                ? `"${job.name}" iş başlığı ve altındaki ${count} kayıt (fiş görselleri dahil) kalıcı olarak silinsin mi?`
+                : `"${job.name}" iş başlığı silinsin mi?`;
+            openConfirmModal('İş Başlığını Sil', msg, 'Evet, Sil', async () => {
+                const toDelete = state.transactions.filter(t => t.jobId === jobId);
+                for (const t of toDelete) {
+                    if (t.hasReceipt) await deleteReceiptFromDb(t.id);
+                }
+                state.transactions = state.transactions.filter(t => t.jobId !== jobId);
+                state.jobs = state.jobs.filter(j => j.id !== jobId);
+                if (state.filterJobId === jobId) state.filterJobId = 'all';
+                saveData();
+                closeModal('jobModal');
+                renderAll();
+                showToast('İş başlığı silindi.');
+            });
+        }
+
+        /* =====================================================================
+         * KAYIT (TRANSACTION) VE FİŞ TARAMA İŞLEMLERİ
+         * ===================================================================== */
+        function setTxTypeUI(type) {
+            state.txType = type === 'income' ? 'income' : 'expense';
+            document.querySelectorAll('[data-tx-type]').forEach(btn => {
+                const t = btn.dataset.txType;
+                btn.classList.remove('active-expense', 'active-income');
+                if (t === state.txType) {
+                    btn.classList.add(t === 'income' ? 'active-income' : 'active-expense');
+                }
+            });
+            populateCategorySelect();
+        }
+
+        function populateCategorySelect(preferredCategory = '') {
+            const sel = document.getElementById('txCategorySelect');
+            const current = preferredCategory || sel.value || '';
+            const base = state.txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+            const list = (current && !base.includes(current)) ? [current, ...base] : base;
+            sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            sel.value = list.includes(current) ? current : list[0];
+        }
+
+        function clearAllAutoBadges() {
+            document.querySelectorAll('.auto-badge').forEach(el => el.classList.add('hidden'));
+        }
+
+        function showAutoBadge(badgeId) {
+            const el = document.getElementById(badgeId);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function hideAutoBadge(badgeId) {
+            const el = document.getElementById(badgeId);
+            if (el) el.classList.add('hidden');
+        }
+
+        function setReceiptStatus(message, kind = 'loading') {
+            const box = document.getElementById('receiptStatusBox');
+            if (!message) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.className = `status-box ${kind}`;
+            box.innerHTML = kind === 'loading'
+                ? `<span class="spinner"></span><span>${escapeHtml(message)}</span>`
+                : `<span>${escapeHtml(message)}</span>`;
+            box.classList.remove('hidden');
+        }
+
+        function updateReceiptPreviewUI() {
+            const card = document.getElementById('receiptPreviewCard');
+            const img = document.getElementById('receiptPreviewImg');
+            const lbl = document.getElementById('receiptFileNameLabel');
+            const url = state.txReceipt.pendingDataUrl || state.txReceipt.displayUrl;
+            if (url && !state.txReceipt.removed) {
+                img.src = url;
+                lbl.textContent = state.txReceipt.pendingFileName || 'fis_fatura.jpg';
+                card.classList.remove('hidden');
+            } else {
+                img.src = '';
+                card.classList.add('hidden');
+            }
+        }
+
+        function compressImageFile(file, maxSide = 1280, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Dosya okunamadı'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Görsel açılamadı'));
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxSide || height > maxSide) {
+                            if (width >= height) {
+                                height = Math.round((height * maxSide) / width);
+                                width = maxSide;
+                            } else {
+                                width = Math.round((width * maxSide) / height);
+                                height = maxSide;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function scanReceiptWithGemini(dataUrl, sessionId) {
+            const apiKey = getStoredApiKey();
+            if (!apiKey) {
+                setReceiptStatus(
+                    'Fiş eklendi. Otomatik okuma için Ayarlar (⚙) bölümünden ücretsiz Gemini API anahtarınızı girebilirsiniz; şimdilik alanları elle doldurabilirsiniz.',
+                    'warn'
+                );
+                return;
+            }
+            if (navigator.onLine === false) {
+                setReceiptStatus('Çevrimdışı moddasınız; fiş eklendi, alanları elle doldurabilirsiniz.', 'warn');
+                return;
+            }
+
+            setReceiptStatus('Fiş fotoğrafı okunuyor, alanlar otomatik doldurulacak...', 'loading');
+
+            try {
+                const base64Data = dataUrl.split(',')[1];
+                if (!base64Data) throw new Error('Görsel verisi boş');
+
+                const prompt = [
+                    'Bu bir Türkçe şantiye fişi, perakende fişi veya e-arşiv/fatura görselidir.',
+                    'Görseldeki bilgileri çıkar ve sadece geçerli JSON döndür.',
+                    'Alanlar:',
+                    '- type: "expense" veya "income" (satın alma fişi ise "expense")',
+                    '- amount: Genel toplam tutar (sayı, örn 1250.50; bulunamazsa null)',
+                    '- date: Tarih YYYY-MM-DD biçiminde (bulunamazsa null)',
+                    '- vendor: Firma/mağaza/usta adı (bulunamazsa "")',
+                    '- receiptNo: Fiş veya fatura numarası (bulunamazsa "")',
+                    '- paymentMethod: "Nakit", "Banka / Havale", "Kredi Kartı" veya "Çek / Senet" (tahmin edilemezse "Nakit")',
+                    `- category: Şu listeden en uygunu: ${EXPENSE_CATEGORIES.join(', ')}`,
+                    '- description: Kısa özet (örn alınan malzemeler; en fazla 120 karakter)'
+                ].join('\n');
+
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        temperature: 0.1
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }, 1);
+
+                if (sessionId !== state.txModalSessionId) return;
+
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) throw new Error('Boş yanıt');
+
+                const parsed = JSON.parse(text);
+                applyExtractedReceiptData(parsed);
+            } catch (err) {
+                if (sessionId !== state.txModalSessionId) return;
+                setReceiptStatus('Otomatik okuma şu an kullanılamadı; fiş eklendi, alanları elle doldurabilirsiniz.', 'warn');
+            }
+        }
+
+        function applyExtractedReceiptData(parsed) {
+            if (!parsed || typeof parsed !== 'object') {
+                setReceiptStatus('Fiş okunamadı; bilgileri elle girebilirsiniz.', 'warn');
+                return;
+            }
+            let filled = 0;
+
+            if (parsed.type === 'income' || parsed.type === 'expense') {
+                setTxTypeUI(parsed.type);
+                showAutoBadge('badge-txType');
+                filled++;
+            }
+
+            const amt = parseAmount(parsed.amount);
+            if (Number.isFinite(amt) && amt > 0) {
+                document.getElementById('txAmountInput').value = amt.toFixed(2).replace('.', ',');
+                showAutoBadge('badge-txAmount');
+                filled++;
+            }
+
+            if (typeof parsed.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date.trim())) {
+                document.getElementById('txDateInput').value = parsed.date.trim();
+                showAutoBadge('badge-txDate');
+                filled++;
+            }
+
+            if (typeof parsed.category === 'string' && parsed.category.trim()) {
+                populateCategorySelect(parsed.category.trim());
+                showAutoBadge('badge-txCategory');
+                filled++;
+            }
+
+            const validPayments = ['Nakit', 'Banka / Havale', 'Kredi Kartı', 'Çek / Senet'];
+            if (validPayments.includes(parsed.paymentMethod)) {
+                document.getElementById('txPaymentSelect').value = parsed.paymentMethod;
+                showAutoBadge('badge-txPayment');
+                filled++;
+            }
+
+            if (typeof parsed.vendor === 'string' && parsed.vendor.trim()) {
+                document.getElementById('txVendorInput').value = parsed.vendor.trim().slice(0, 80);
+                showAutoBadge('badge-txVendor');
+                filled++;
+            }
+
+            if (typeof parsed.receiptNo === 'string' && parsed.receiptNo.trim()) {
+                document.getElementById('txReceiptNoInput').value = parsed.receiptNo.trim().slice(0, 40);
+                showAutoBadge('badge-txReceiptNo');
+                filled++;
+            }
+
+            if (typeof parsed.description === 'string' && parsed.description.trim()) {
+                document.getElementById('txDescInput').value = parsed.description.trim().slice(0, 200);
+                showAutoBadge('badge-txDesc');
+                filled++;
+            }
+
+            if (filled > 0) {
+                setReceiptStatus(`${filled} alan otomatik dolduruldu. Kaydetmeden önce kontrol edip yanlış olanları elle düzeltebilirsiniz.`, 'success');
+            } else {
+                setReceiptStatus('Fişten net bilgi okunamadı; alanları elle doldurabilirsiniz.', 'warn');
+            }
+        }
+
+        async function handleReceiptFilePicked(file) {
+            if (!file) return;
+            const sessionId = state.txModalSessionId;
+            try {
+                setReceiptStatus('Fotoğraf hazırlanıyor...', 'loading');
+                const dataUrl = await compressImageFile(file);
+                if (sessionId !== state.txModalSessionId) return;
+                state.txReceipt.pendingDataUrl = dataUrl;
+                state.txReceipt.pendingFileName = file.name || `fis_${Date.now()}.jpg`;
+                state.txReceipt.removed = false;
+                updateReceiptPreviewUI();
+                await scanReceiptWithGemini(dataUrl, sessionId);
+            } catch (err) {
+                setReceiptStatus('Görsel işlenemedi. Farklı bir fotoğraf deneyin.', 'error');
+            }
+        }
+
+        async function openTxModal(txId = null, presetJobId = null) {
+            state.txModalSessionId += 1;
+            const sessionId = state.txModalSessionId;
+            const isEdit = Boolean(txId);
+            const tx = isEdit ? state.transactions.find(t => t.id === txId) : null;
+
+            clearAllAutoBadges();
+            setReceiptStatus('');
+            document.getElementById('receiptCameraInput').value = '';
+            document.getElementById('receiptGalleryInput').value = '';
+            document.getElementById('inlineNewJobBox').classList.add('hidden');
+            document.getElementById('inlineJobNameInput').value = '';
+
+            state.txReceipt = {
+                hasExisting: Boolean(tx && tx.hasReceipt),
+                existingLoaded: false,
+                removed: false,
+                pendingDataUrl: null,
+                pendingFileName: tx && tx.receiptFileName ? tx.receiptFileName : 'fis_fatura.jpg',
+                displayUrl: null
+            };
+            updateReceiptPreviewUI();
+            populateJobSelects();
+
+            document.getElementById('txModalTitle').textContent = isEdit ? 'Kaydı Düzenle' : 'Yeni Kasa Kaydı';
+            document.getElementById('txIdInput').value = tx ? tx.id : '';
+            document.getElementById('btnDeleteTxInModal').classList.toggle('hidden', !isEdit);
+
+            if (tx) {
+                setTxTypeUI(tx.type);
+                document.getElementById('txJobSelect').value = tx.jobId;
+                document.getElementById('txAmountInput').value = Number(tx.amount).toFixed(2).replace('.', ',');
+                document.getElementById('txDateInput').value = tx.date || getDefaultTxDate();
+                populateCategorySelect(tx.category || '');
+                document.getElementById('txPaymentSelect').value = tx.paymentMethod || 'Nakit';
+                document.getElementById('txVendorInput').value = tx.vendor || '';
+                document.getElementById('txReceiptNoInput').value = tx.receiptNo || '';
+                document.getElementById('txDescInput').value = tx.description || '';
+            } else {
+                setTxTypeUI('expense');
+                if (presetJobId && getJobById(presetJobId)) {
+                    document.getElementById('txJobSelect').value = presetJobId;
+                }
+                document.getElementById('txAmountInput').value = '';
+                document.getElementById('txDateInput').value = getDefaultTxDate();
+                document.getElementById('txPaymentSelect').value = 'Nakit';
+                document.getElementById('txVendorInput').value = '';
+                document.getElementById('txReceiptNoInput').value = '';
+                document.getElementById('txDescInput').value = '';
+            }
+
+            openModal('txModal');
+
+            if (tx && tx.hasReceipt) {
+                const saved = await getReceiptFromDb(tx.id);
+                if (sessionId !== state.txModalSessionId) return;
+                if (saved && saved.dataUrl) {
+                    state.txReceipt.displayUrl = saved.dataUrl;
+                    state.txReceipt.pendingFileName = saved.fileName || tx.receiptFileName || 'fis_fatura.jpg';
+                    state.txReceipt.existingLoaded = true;
+                    updateReceiptPreviewUI();
+                }
+            }
+        }
+
+        async function saveTxForm(e) {
+            e.preventDefault();
+            const jobId = document.getElementById('txJobSelect').value;
+            if (!jobId || !getJobById(jobId)) {
+                showToast('Önce bir iş başlığı oluşturun veya seçin.', 'error');
+                return;
+            }
+            const amt = parseAmount(document.getElementById('txAmountInput').value);
+            if (!Number.isFinite(amt) || amt <= 0) {
+                showToast('Lütfen geçerli bir tutar girin.', 'error');
+                return;
+            }
+            const date = document.getElementById('txDateInput').value;
+            if (!date) {
+                showToast('Lütfen tarih seçin.', 'error');
+                return;
+            }
+
+            const existingId = document.getElementById('txIdInput').value.trim();
+            const txId = existingId || genId('tx');
+
+            let hasReceipt = state.txReceipt.hasExisting && !state.txReceipt.removed;
+            let receiptFileName = hasReceipt ? state.txReceipt.pendingFileName : '';
+
+            if (state.txReceipt.pendingDataUrl && !state.txReceipt.removed) {
+                const savedOk = await saveReceiptToDb(txId, state.txReceipt.pendingDataUrl, state.txReceipt.pendingFileName);
+                hasReceipt = savedOk;
+                receiptFileName = savedOk ? state.txReceipt.pendingFileName : '';
+            } else if (state.txReceipt.removed && existingId) {
+                await deleteReceiptFromDb(txId);
+                hasReceipt = false;
+                receiptFileName = '';
+            }
+
+            const record = {
+                id: txId,
+                jobId,
+                type: state.txType,
+                amount: Math.round(amt * 100) / 100,
+                date,
+                category: document.getElementById('txCategorySelect').value || (state.txType === 'income' ? 'Diğer Gelir' : 'Diğer Gider'),
+                paymentMethod: document.getElementById('txPaymentSelect').value || 'Nakit',
+                vendor: document.getElementById('txVendorInput').value.trim(),
+                receiptNo: document.getElementById('txReceiptNoInput').value.trim(),
+                description: document.getElementById('txDescInput').value.trim(),
+                hasReceipt,
+                receiptFileName
+            };
+
+            if (existingId) {
+                const idx = state.transactions.findIndex(t => t.id === existingId);
+                if (idx >= 0) state.transactions[idx] = record;
+                showToast('Kayıt güncellendi.');
+            } else {
+                state.transactions.push(record);
+                showToast('Yeni kayıt eklendi.');
+            }
+
+            // Eklenen kaydın ayı farklıysa o aya geç ki kullanıcı hemen görsün
+            const [yStr, mStr] = date.split('-');
+            if (yStr && mStr) {
+                state.selectedYear = Number(yStr);
+                state.selectedMonth = Number(mStr) - 1;
+            }
+
+            saveData();
+            closeModal('txModal');
+            renderAll();
+        }
+
+        function confirmDeleteTx(txId, fromViewer = false) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            const title = tx.description || tx.vendor || tx.category || 'Seçilen kayıt';
+            openConfirmModal(
+                'Kaydı Sil',
+                `"${title}" (${formatCurrency(tx.amount)}) kaydı kalıcı olarak silinsin mi?`,
+                'Evet, Sil',
+                async () => {
+                    if (tx.hasReceipt) await deleteReceiptFromDb(tx.id);
+                    state.transactions = state.transactions.filter(t => t.id !== txId);
+                    saveData();
+                    if (fromViewer) closeModal('receiptViewerModal');
+                    closeModal('txModal');
+                    renderAll();
+                    showToast('Kayıt silindi.');
+                }
+            );
+        }
+
+        /* =====================================================================
+         * TAM EKRAN FİŞ GÖRÜNTÜLEYİCİ
+         * ===================================================================== */
+        function showReceiptViewer(dataUrl, fileName, tx = null) {
+            state.viewedReceiptDataUrl = dataUrl;
+            state.viewedReceiptFileName = fileName || 'fis_fatura.jpg';
+            state.viewedReceiptTxId = tx ? tx.id : null;
+
+            document.getElementById('viewerImage').src = dataUrl;
+            document.getElementById('viewerTitle').textContent = state.viewedReceiptFileName;
+
+            const footer = document.getElementById('viewerFooter');
+            const actionsRow = document.getElementById('viewerActionsRow');
+            if (tx) {
+                const jobName = getJobById(tx.jobId)?.name || 'Silinmiş İş';
+                footer.innerHTML = `
+                    <div class="viewer-meta-grid">
+                        <div><p class="viewer-meta-label">İş Başlığı</p><p class="viewer-meta-val">${escapeHtml(jobName)}</p></div>
+                        <div><p class="viewer-meta-label">Tutar</p><p class="viewer-meta-val">${formatCurrency(tx.amount)}</p></div>
+                        <div><p class="viewer-meta-label">Tarih</p><p class="viewer-meta-val">${formatDateTR(tx.date)}</p></div>
+                        <div><p class="viewer-meta-label">Firma / Fiş No</p><p class="viewer-meta-val">${escapeHtml(tx.vendor || '-')} ${tx.receiptNo ? '(' + escapeHtml(tx.receiptNo) + ')' : ''}</p></div>
+                    </div>
+                `;
+                actionsRow.classList.remove('hidden');
+            } else {
+                footer.innerHTML = `<p class="tiny-note" style="color:#cbd5e1;">Fiş önizlemesi (henüz kaydedilmediyse Kaydı Kaydet butonuna basmayı unutmayın).</p>`;
+                actionsRow.classList.add('hidden');
+            }
+
+            openModal('receiptViewerModal');
+        }
+
+        async function openSavedReceipt(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            const saved = await getReceiptFromDb(txId);
+            if (!saved || !saved.dataUrl) {
+                showToast('Fiş görseli bu cihazda bulunamadı.', 'error');
+                return;
+            }
+            showReceiptViewer(saved.dataUrl, saved.fileName || tx.receiptFileName || 'fis_fatura.jpg', tx);
+        }
+
+        /* =====================================================================
+         * EXCEL (.xlsx), CSV VE JSON YEDEKLEME
+         * ===================================================================== */
+        function getExportDataset(forceMonth = false) {
+            const scope = forceMonth ? 'month' : document.getElementById('exportScope').value;
+            const jobFilter = forceMonth ? 'all' : document.getElementById('exportJobSelect').value;
+
+            const txList = sortTransactionsDesc(state.transactions.filter(t => {
+                if (scope === 'month' && !isInSelectedMonth(t.date)) return false;
+                if (jobFilter !== 'all' && t.jobId !== jobFilter) return false;
+                return true;
+            }));
+
+            const jobsList = jobFilter === 'all' ? state.jobs : state.jobs.filter(j => j.id === jobFilter);
+            const scopeTag = scope === 'all' ? 'Tum_Kayitlar' : getSelectedMonthTag();
+            const jobTag = jobFilter === 'all' ? '' : `_${(getJobById(jobFilter)?.name || 'Is').replace(/[^a-zA-Z0-9ÇĞİÖŞÜçğıöşü]+/g, '_')}`;
+            const sitePrefix = state.settings.siteName
+                ? `${state.settings.siteName.replace(/[^a-zA-Z0-9ÇĞİÖŞÜçğıöşü]+/g, '_')}_`
+                : '';
+
+            return { txList, jobsList, fileBase: `${sitePrefix}Santiye_Kasasi_${scopeTag}${jobTag}` };
+        }
+
+        function exportCsv(forceMonth = false, isFallback = false) {
+            const { txList, fileBase } = getExportDataset(forceMonth);
+            if (txList.length === 0) {
+                showToast('Dışa aktarılacak kayıt bulunmuyor.', 'info');
+                return;
+            }
+            const headers = [
+                'Tarih', 'İş Başlığı', 'Tür', 'Kategori', 'Tutar (TL)',
+                'Ödeme Şekli', 'Firma / Usta', 'Fiş / Fatura No', 'Fiş Fotoğrafı', 'Açıklama'
+            ];
+            const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const lines = [headers.map(escCsv).join(';')];
+            txList.forEach(t => {
+                const jobName = getJobById(t.jobId)?.name || 'Silinmiş İş';
+                const amtTr = (Number(t.amount) || 0).toFixed(2).replace('.', ',');
+                lines.push([
+                    formatDateTR(t.date),
+                    jobName,
+                    t.type === 'income' ? 'Gelir' : 'Gider',
+                    t.category || '',
+                    amtTr,
+                    t.paymentMethod || '',
+                    t.vendor || '',
+                    t.receiptNo || '',
+                    t.hasReceipt ? 'Var' : 'Yok',
+                    t.description || ''
+                ].map(escCsv).join(';'));
+            });
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `${fileBase}.csv`);
+            showToast(
+                isFallback ? 'Excel kütüphanesi çevrimdışı; Türkçe Excel uyumlu CSV indirildi.' : 'CSV dökümü indirildi.',
+                isFallback ? 'info' : 'success'
+            );
+        }
+
+        function exportExcel(forceMonth = false) {
+            const { txList, jobsList, fileBase } = getExportDataset(forceMonth);
+            if (txList.length === 0) {
+                showToast('Dışa aktarılacak kayıt bulunmuyor.', 'info');
+                return;
+            }
+            if (typeof window.XLSX === 'undefined' || !window.XLSX || !window.XLSX.utils) {
+                exportCsv(forceMonth, true);
+                return;
+            }
+
+            try {
+                const txRows = txList.map(t => ({
+                    'Tarih': formatDateTR(t.date),
+                    'İş Başlığı': getJobById(t.jobId)?.name || 'Silinmiş İş',
+                    'Tür': t.type === 'income' ? 'Gelir' : 'Gider',
+                    'Kategori': t.category || '',
+                    'Tutar (TL)': Number(t.amount) || 0,
+                    'Ödeme Şekli': t.paymentMethod || '',
+                    'Firma / Usta': t.vendor || '',
+                    'Fiş / Fatura No': t.receiptNo || '',
+                    'Fiş Fotoğrafı': t.hasReceipt ? 'Var' : 'Yok',
+                    'Açıklama': t.description || ''
+                }));
+
+                const sumRows = jobsList.map(j => {
+                    const list = txList.filter(t => t.jobId === j.id);
+                    const inc = list.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                    const exp = list.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                    return {
+                        'İş Başlığı': j.name,
+                        'Durum': STATUS_LABELS[j.status] || 'Aktif',
+                        'Bütçe (TL)': Number(j.budget) || 0,
+                        'Kayıt Sayısı': list.length,
+                        'Toplam Gelir (TL)': inc,
+                        'Toplam Gider (TL)': exp,
+                        'Net Durum (TL)': inc - exp
+                    };
+                });
+
+                const wb = XLSX.utils.book_new();
+                const wsTx = XLSX.utils.json_to_sheet(txRows);
+                wsTx['!cols'] = [
+                    { wch: 12 }, { wch: 24 }, { wch: 9 }, { wch: 18 }, { wch: 14 },
+                    { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 13 }, { wch: 32 }
+                ];
+                XLSX.utils.book_append_sheet(wb, wsTx, 'Kasa Kayıtları');
+
+                const wsSum = XLSX.utils.json_to_sheet(sumRows.length > 0 ? sumRows : [{ 'Bilgi': 'Özetlenecek iş bulunamadı' }]);
+                wsSum['!cols'] = [
+                    { wch: 24 }, { wch: 13 }, { wch: 14 }, { wch: 13 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+                ];
+                XLSX.utils.book_append_sheet(wb, wsSum, 'İş Bazlı Özet');
+
+                XLSX.writeFile(wb, `${fileBase}.xlsx`);
+                showToast('Excel dökümü (.xlsx) indirildi!');
+            } catch (err) {
+                exportCsv(forceMonth, true);
+            }
+        }
+
+        async function exportJsonBackup() {
+            try {
+                const receipts = await getAllReceiptsFromDb();
+                const backup = {
+                    app: 'SantiyeKasasiMobil',
+                    version: 3,
+                    exportedAt: new Date().toISOString(),
+                    siteName: state.settings.siteName || '',
+                    jobs: state.jobs,
+                    transactions: state.transactions,
+                    receipts
+                };
+                const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+                downloadBlob(blob, `Santiye_Kasasi_Yedek_${getSelectedMonthTag()}.json`);
+                showToast(`Yedek alındı (${state.transactions.length} kayıt, ${receipts.length} fiş).`);
+            } catch (err) {
+                showToast('Yedek oluşturulamadı.', 'error');
+            }
+        }
+
+        async function importJsonBackup(file) {
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!parsed || !Array.isArray(parsed.jobs) || !Array.isArray(parsed.transactions)) {
+                    throw new Error('Geçersiz yedek dosyası');
+                }
+                await clearAllReceiptsDb();
+                if (Array.isArray(parsed.receipts)) {
+                    for (const r of parsed.receipts) {
+                        if (r && r.id && r.dataUrl) {
+                            await saveReceiptToDb(r.id, r.dataUrl, r.fileName || 'fis.jpg');
+                        }
+                    }
+                }
+                state.jobs = parsed.jobs;
+                state.transactions = parsed.transactions;
+                state.isDemoData = false;
+                if (typeof parsed.siteName === 'string' && parsed.siteName.trim()) {
+                    state.settings.siteName = parsed.siteName.trim().slice(0, 40);
+                    saveSettings();
+                }
+                saveData();
+                renderAll();
+                showToast('Yedek başarıyla geri yüklendi!');
+            } catch (err) {
+                showToast('Yedek dosyası okunamadı veya geçersiz.', 'error');
+            } finally {
+                document.getElementById('inputImportJson').value = '';
+            }
+        }
+
+        function clearAllDataFlow(customTitle = 'Tüm Verileri Temizle') {
+            openConfirmModal(
+                customTitle,
+                'Tüm iş başlıkları, kasa kayıtları ve fiş fotoğrafları silinecek. Bu işlem geri alınamaz.',
+                'Hepsini Sil',
+                async () => {
+                    await clearAllReceiptsDb();
+                    state.jobs = [];
+                    state.transactions = [];
+                    state.isDemoData = false;
+                    state.filterJobId = 'all';
+                    saveData();
+                    renderAll();
+                    showToast('Tüm veriler temizlendi.');
+                }
+            );
+        }
+
+        /* =====================================================================
+         * AYARLAR PENCERESİ VE API TESTİ
+         * ===================================================================== */
+        function updateSettingsModalUI() {
+            document.getElementById('settingSiteNameInput').value = state.settings.siteName || '';
+            document.getElementById('settingApiKeyInput').value = state.settings.apiKey || '';
+
+            const keyBadge = document.getElementById('apiKeyStatusBadge');
+            if (getStoredApiKey()) {
+                keyBadge.textContent = 'Kayıtlı ✓';
+                keyBadge.className = 'badge badge-green';
+            } else {
+                keyBadge.textContent = 'Girilmedi';
+                keyBadge.className = 'badge badge-gray';
+            }
+
+            const pwaBadge = document.getElementById('pwaModeBadge');
+            const modalInstallBtn = document.getElementById('btnModalInstallPwa');
+            const standalone = isStandaloneMode();
+            if (standalone) {
+                pwaBadge.textContent = 'Uygulama Modu ✓';
+                pwaBadge.className = 'badge badge-green';
+                modalInstallBtn.classList.add('hidden');
+            } else {
+                pwaBadge.textContent = 'Tarayıcı';
+                pwaBadge.className = 'badge badge-amber';
+                modalInstallBtn.classList.toggle('hidden', !state.deferredInstallPrompt);
+            }
+
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const infoBox = document.getElementById('pwaInstructionsBox');
+            if (standalone) {
+                infoBox.innerHTML = `<p style="font-weight:700;color:#047857;">Uygulama telefonunuzda tam ekran uygulama modunda çalışıyor.</p>`;
+            } else if (isIOS) {
+                infoBox.innerHTML = `
+                    <p style="font-weight:800;color:#0f172a;">iPhone / iPad (Safari) Kurulumu:</p>
+                    <p>1. Bu sayfayı <strong>Safari</strong> ile açın.</p>
+                    <p>2. Alttaki <strong>Paylaş</strong> simgesine dokunun.</p>
+                    <p>3. <strong>Ana Ekrana Ekle</strong> seçeneğine basın.</p>
+                `;
+            } else {
+                infoBox.innerHTML = `
+                    <p style="font-weight:800;color:#0f172a;">Android (Chrome) Kurulumu:</p>
+                    <p>1. Sağ üstteki <strong>üç nokta (⋮)</strong> menüsüne dokunun.</p>
+                    <p>2. <strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğini onaylayın.</p>
+                `;
+            }
+
+            document.getElementById('apiKeyTestResult').classList.add('hidden');
+            refreshPersistStorageUI();
+        }
+
+        function openSettingsModal() {
+            updateSettingsModalUI();
+            openModal('settingsModal');
+        }
+
+        async function triggerInstallPrompt() {
+            if (!state.deferredInstallPrompt) {
+                showToast('Tarayıcı menüsünden "Ana ekrana ekle" seçeneğini kullanabilirsiniz.', 'info');
+                return;
+            }
+            try {
+                state.deferredInstallPrompt.prompt();
+                await state.deferredInstallPrompt.userChoice;
+                state.deferredInstallPrompt = null;
+                document.getElementById('installBanner').classList.add('hidden');
+                updateSettingsIndicator();
+                updateSettingsModalUI();
+            } catch (err) {
+                state.deferredInstallPrompt = null;
+            }
+        }
+
+        async function testGeminiApiKey() {
+            const box = document.getElementById('apiKeyTestResult');
+            const inputVal = document.getElementById('settingApiKeyInput').value.trim();
+            const testKey = inputVal || getStoredApiKey();
+            if (!testKey) {
+                box.className = 'status-box error';
+                box.textContent = 'Önce geçerli bir Gemini API anahtarı girip kaydedin.';
+                box.classList.remove('hidden');
+                return;
+            }
+            box.className = 'status-box warn';
+            box.innerHTML = '<span class="spinner"></span><span>Bağlantı test ediliyor...</span>';
+            box.classList.remove('hidden');
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(testKey)}`;
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: 'Sadece OK yaz.' }] }] })
+                }, 1);
+                const data = await res.json();
+                if (!data?.candidates?.[0]?.content?.parts?.[0]?.text) throw new Error('Boş yanıt');
+                box.className = 'status-box success';
+                box.textContent = 'Bağlantı başarılı! Fiş otomatik okuma kullanıma hazır.';
+            } catch (err) {
+                box.className = 'status-box error';
+                box.textContent = 'Bağlantı kurulamadı. API anahtarınızı ve internetinizi kontrol edin.';
+            }
+        }
+
+        /* =====================================================================
+         * OLAY BAĞLANTILARI (EVENT LISTENERS)
+         * ===================================================================== */
+        function bindEvents() {
+            // Alt sekmeler
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Ay seçimi
+            document.getElementById('btnPrevMonth').addEventListener('click', () => {
+                if (state.selectedMonth === 0) {
+                    state.selectedMonth = 11;
+                    state.selectedYear -= 1;
+                } else {
+                    state.selectedMonth -= 1;
+                }
+                renderAll();
+            });
+            document.getElementById('btnNextMonth').addEventListener('click', () => {
+                if (state.selectedMonth === 11) {
+                    state.selectedMonth = 0;
+                    state.selectedYear += 1;
+                } else {
+                    state.selectedMonth += 1;
+                }
+                renderAll();
+            });
+            document.getElementById('btnThisMonth').addEventListener('click', () => {
+                state.selectedYear = nowDate.getFullYear();
+                state.selectedMonth = nowDate.getMonth();
+                renderAll();
+            });
+
+            // Üst butonlar & hızlı aksiyonlar
+            document.getElementById('btnQuickExcel').addEventListener('click', () => exportExcel(true));
+            document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+            document.getElementById('btnDismissDemo').addEventListener('click', () => clearAllDataFlow('Örnek Verileri Sıfırla'));
+            document.getElementById('btnOpenNewJob').addEventListener('click', () => openJobModal());
+            document.getElementById('btnGoAllTx').addEventListener('click', () => switchTab('transactions'));
+            document.getElementById('btnAddTxFromTab').addEventListener('click', () => openTxModal());
+            document.getElementById('btnFabAdd').addEventListener('click', () => openTxModal());
+
+            // Dinamik kart butonları (İşler ve Kayıtlar için tek delegasyon)
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+                const action = target.dataset.action;
+                const jobId = target.dataset.jobId;
+                const txId = target.dataset.txId;
+
+                if (action === 'new-job') openJobModal();
+                else if (action === 'edit-job') openJobModal(jobId);
+                else if (action === 'delete-job') confirmDeleteJob(jobId);
+                else if (action === 'add-tx-job') openTxModal(null, jobId);
+                else if (action === 'filter-job') {
+                    state.filterJobId = jobId;
+                    switchTab('transactions');
+                    renderTransactionsList();
+                    document.getElementById('filterJobSelect').value = jobId;
+                } else if (action === 'edit-tx') openTxModal(txId);
+                else if (action === 'delete-tx') confirmDeleteTx(txId, false);
+                else if (action === 'view-receipt') openSavedReceipt(txId);
+            });
+
+            // Arama ve filtreler
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderTransactionsList();
+            });
+            document.getElementById('filterJobSelect').addEventListener('change', (e) => {
+                state.filterJobId = e.target.value;
+                renderTransactionsList();
+            });
+            document.querySelectorAll('[data-filter-type]').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    state.filterType = chip.dataset.filterType;
+                    document.querySelectorAll('[data-filter-type]').forEach(c => c.classList.toggle('active', c === chip));
+                    renderTransactionsList();
+                });
+            });
+
+            // İş modalı olayları
+            document.getElementById('jobColorPicker').addEventListener('click', (e) => {
+                const swatch = e.target.closest('[data-color]');
+                if (!swatch) return;
+                state.selectedJobColor = swatch.dataset.color;
+                renderColorPicker();
+            });
+            document.getElementById('jobForm').addEventListener('submit', saveJobForm);
+            document.getElementById('btnDeleteJobInModal').addEventListener('click', () => {
+                const id = document.getElementById('jobIdInput').value;
+                if (id) confirmDeleteJob(id);
+            });
+
+            // Kayıt modalı olayları
+            document.getElementById('txForm').addEventListener('submit', saveTxForm);
+            document.getElementById('btnDeleteTxInModal').addEventListener('click', () => {
+                const id = document.getElementById('txIdInput').value;
+                if (id) confirmDeleteTx(id, false);
+            });
+            document.querySelectorAll('[data-tx-type]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setTxTypeUI(btn.dataset.txType);
+                    hideAutoBadge('badge-txType');
+                });
+            });
+
+            // Hızlı iş ekleme (Kayıt modalı içinden çıkmadan)
+            document.getElementById('btnToggleInlineJob').addEventListener('click', () => {
+                const box = document.getElementById('inlineNewJobBox');
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) {
+                    document.getElementById('inlineJobNameInput').focus();
+                }
+            });
+            document.getElementById('btnSaveInlineJob').addEventListener('click', () => {
+                const inp = document.getElementById('inlineJobNameInput');
+                const name = inp.value.trim();
+                if (!name) {
+                    showToast('İş adını yazın.', 'error');
+                    return;
+                }
+                const newJob = {
+                    id: genId('job'),
+                    name,
+                    budget: 0,
+                    color: JOB_COLORS[state.jobs.length % JOB_COLORS.length],
+                    status: 'active',
+                    note: ''
+                };
+                state.jobs.push(newJob);
+                saveData();
+                populateJobSelects();
+                document.getElementById('txJobSelect').value = newJob.id;
+                inp.value = '';
+                document.getElementById('inlineNewJobBox').classList.add('hidden');
+                renderJobCards();
+                showToast(`"${name}" eklendi ve seçildi.`);
+            });
+
+            // Fiş fotoğrafı ve otomatik okuma olayları
+            document.getElementById('btnPickCamera').addEventListener('click', () => document.getElementById('receiptCameraInput').click());
+            document.getElementById('btnPickGallery').addEventListener('click', () => document.getElementById('receiptGalleryInput').click());
+            document.getElementById('receiptCameraInput').addEventListener('change', (e) => handleReceiptFilePicked(e.target.files?.[0]));
+            document.getElementById('receiptGalleryInput').addEventListener('change', (e) => handleReceiptFilePicked(e.target.files?.[0]));
+
+            const previewOpen = () => {
+                const url = state.txReceipt.pendingDataUrl || state.txReceipt.displayUrl;
+                if (url) showReceiptViewer(url, state.txReceipt.pendingFileName, null);
+            };
+            document.getElementById('receiptPreviewImg').addEventListener('click', previewOpen);
+            document.getElementById('btnPreviewReceiptFull').addEventListener('click', previewOpen);
+            document.getElementById('btnRescanReceipt').addEventListener('click', () => {
+                const url = state.txReceipt.pendingDataUrl || state.txReceipt.displayUrl;
+                if (url) scanReceiptWithGemini(url, state.txModalSessionId);
+            });
+            document.getElementById('btnRemoveReceipt').addEventListener('click', () => {
+                state.txReceipt.pendingDataUrl = null;
+                state.txReceipt.displayUrl = null;
+                state.txReceipt.removed = true;
+                updateReceiptPreviewUI();
+                setReceiptStatus('');
+            });
+
+            // Elle düzenlenince "Otomatik" etiketini kaldır
+            const badgeMap = [
+                ['txAmountInput', 'badge-txAmount', 'input'],
+                ['txDateInput', 'badge-txDate', 'change'],
+                ['txCategorySelect', 'badge-txCategory', 'change'],
+                ['txPaymentSelect', 'badge-txPayment', 'change'],
+                ['txVendorInput', 'badge-txVendor', 'input'],
+                ['txReceiptNoInput', 'badge-txReceiptNo', 'input'],
+                ['txDescInput', 'badge-txDesc', 'input']
+            ];
+            badgeMap.forEach(([inputId, badgeId, evt]) => {
+                document.getElementById(inputId).addEventListener(evt, () => hideAutoBadge(badgeId));
+            });
+
+            // Fiş görüntüleyici aksiyonları
+            document.getElementById('btnDownloadReceipt').addEventListener('click', () => {
+                if (!state.viewedReceiptDataUrl) return;
+                const a = document.createElement('a');
+                a.href = state.viewedReceiptDataUrl;
+                a.download = state.viewedReceiptFileName || 'fis_fatura.jpg';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+            document.getElementById('btnEditFromViewer').addEventListener('click', () => {
+                const txId = state.viewedReceiptTxId;
+                closeModal('receiptViewerModal');
+                if (txId) openTxModal(txId);
+            });
+            document.getElementById('btnDeleteFromViewer').addEventListener('click', () => {
+                if (state.viewedReceiptTxId) confirmDeleteTx(state.viewedReceiptTxId, true);
+            });
+
+            // Rapor & Yedek butonları
+            document.getElementById('btnExportExcel').addEventListener('click', () => exportExcel(false));
+            document.getElementById('btnExportCsv').addEventListener('click', () => exportCsv(false, false));
+            document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+            document.getElementById('btnImportJsonTrigger').addEventListener('click', () => document.getElementById('inputImportJson').click());
+            document.getElementById('inputImportJson').addEventListener('change', (e) => importJsonBackup(e.target.files?.[0]));
+            document.getElementById('btnLoadDemo').addEventListener('click', () => {
+                openConfirmModal('Örnek Verileri Yükle', 'Mevcut verilerinizin yerine örnek şantiye kayıtları yüklensin mi?', 'Yükle', async () => {
+                    await clearAllReceiptsDb();
+                    const demo = createDemoData();
+                    state.jobs = demo.jobs;
+                    state.transactions = demo.transactions;
+                    state.isDemoData = true;
+                    saveData();
+                    renderAll();
+                    showToast('Örnek veriler yüklendi.');
+                });
+            });
+            document.getElementById('btnClearAllData').addEventListener('click', () => clearAllDataFlow());
+
+            // Ayarlar & PWA olayları
+            document.getElementById('btnSaveSiteName').addEventListener('click', () => {
+                state.settings.siteName = document.getElementById('settingSiteNameInput').value.trim().slice(0, 40);
+                saveSettings();
+                renderHeaderAndStats();
+                showToast('Şantiye adı güncellendi.');
+            });
+            document.getElementById('btnToggleApiKeyVis').addEventListener('click', () => {
+                const inp = document.getElementById('settingApiKeyInput');
+                inp.type = inp.type === 'password' ? 'text' : 'password';
+            });
+            document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+                state.settings.apiKey = document.getElementById('settingApiKeyInput').value.trim();
+                saveSettings();
+                updateSettingsIndicator();
+                updateSettingsModalUI();
+                showToast(state.settings.apiKey ? 'API anahtarı telefona kaydedildi.' : 'API anahtarı temizlendi.');
+            });
+            document.getElementById('btnTestApiKey').addEventListener('click', testGeminiApiKey);
+            document.getElementById('btnClearApiKey').addEventListener('click', () => {
+                state.settings.apiKey = '';
+                document.getElementById('settingApiKeyInput').value = '';
+                saveSettings();
+                updateSettingsIndicator();
+                updateSettingsModalUI();
+                showToast('API anahtarı silindi.');
+            });
+            document.getElementById('btnBannerInstall').addEventListener('click', triggerInstallPrompt);
+            document.getElementById('btnModalInstallPwa').addEventListener('click', triggerInstallPrompt);
+            document.getElementById('btnDismissInstallBanner').addEventListener('click', () => {
+                document.getElementById('installBanner').classList.add('hidden');
+                try { sessionStorage.setItem('install_banner_dismissed', '1'); } catch (e) { /* Yoksay */ }
+            });
+            document.getElementById('btnDlManifest').addEventListener('click', () => {
+                const obj = getManifestObject('./icon-192.png', './icon-512.png', './index.html');
+                downloadBlob(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/manifest+json' }), 'manifest.json');
+                showToast('manifest.json indirildi.');
+            });
+            document.getElementById('btnDlSw').addEventListener('click', () => {
+                downloadBlob(new Blob([buildServiceWorkerCode()], { type: 'application/javascript' }), 'sw.js');
+                showToast('sw.js indirildi.');
+            });
+            document.getElementById('btnDlIcon192').addEventListener('click', () => downloadIconPng(192, 'icon-192.png'));
+            document.getElementById('btnDlIcon512').addEventListener('click', () => downloadIconPng(512, 'icon-512.png'));
+            document.getElementById('btnRequestPersist').addEventListener('click', () => requestPersistentStorage(false));
+            document.getElementById('btnSettingsBackup').addEventListener('click', exportJsonBackup);
+            document.getElementById('btnSettingsClearAll').addEventListener('click', () => {
+                closeModal('settingsModal');
+                clearAllDataFlow();
+            });
+
+            // Modal kapatma ve onay
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.close));
+            });
+            document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+            document.getElementById('btnConfirmOk').addEventListener('click', async () => {
+                const cb = state.confirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') await cb();
+            });
+            ['jobModal', 'txModal', 'receiptViewerModal', 'settingsModal'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    if (e.target.id === id) closeModal(id);
+                });
+            });
+            document.getElementById('confirmModal').addEventListener('click', (e) => {
+                if (e.target.id === 'confirmModal') closeConfirmModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirmModal();
+                else if (!document.getElementById('receiptViewerModal').classList.contains('hidden')) closeModal('receiptViewerModal');
+                else if (!document.getElementById('txModal').classList.contains('hidden')) closeModal('txModal');
+                else if (!document.getElementById('jobModal').classList.contains('hidden')) closeModal('jobModal');
+                else if (!document.getElementById('settingsModal').classList.contains('hidden')) closeModal('settingsModal');
+            });
+        }
+
+        // Çevrimiçi / Çevrimdışı ve PWA kurulum olayları
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            state.deferredInstallPrompt = e;
+            updateSettingsIndicator();
+            let dismissed = false;
+            try { dismissed = sessionStorage.getItem('install_banner_dismissed') === '1'; } catch (err) { /* Yoksay */ }
+            if (!isStandaloneMode() && !dismissed) {
+                document.getElementById('installBanner').classList.remove('hidden');
+            }
+        });
+        window.addEventListener('appinstalled', () => {
+            state.deferredInstallPrompt = null;
+            document.getElementById('installBanner').classList.add('hidden');
+            updateSettingsIndicator();
+            showToast('Şantiye Kasası ana ekrana kuruldu!');
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            loadSettings();
+            bindEvents();
+            renderAll();
+            updateOnlineStatus();
+            updateSettingsIndicator();
+            initPwaAssets();
+            requestPersistentStorage(true);
+        });
+    </script>
+</body>
+</html>
